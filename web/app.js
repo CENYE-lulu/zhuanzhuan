@@ -145,6 +145,13 @@ function prepareSpinnerMigration({localTapes=[],config={},helpers}){
 
 if(typeof document!=='undefined'){
   const $=id=>document.getElementById(id);
+  const hairstylePreview=globalThis.ZhuanzhuanHairstylePreview;
+  const storageNamespace=hairstylePreview?'zhuanzhuan:hairstyles':'zhuanzhuan:spinner';
+  if(hairstylePreview){
+    document.title='转转机｜发型卡带预览';
+    $('spinnerContext').textContent='发型卡带预览 · 自动保存到本机';
+    $('spinnerSyncSettings').hidden=true;
+  }
   const el={
     slotGrid:$('slotGrid'),spin:$('spinBtn'),spinNotice:$('spinNotice'),addAxis:$('addAxisBtn'),clearAxes:$('clearAxesBtn'),
     openCabinet:$('openReelCabinet'),cabinetOverlay:$('reelCabinetOverlay'),closeCabinet:$('closeReelCabinet'),cabinetCount:$('reelCabinetCount'),
@@ -165,12 +172,12 @@ if(typeof document!=='undefined'){
   };
 
   const MIGRATION_KEY='zhuanzhuan:shared-config:zhuanzhuan-spinner:migration:v1';
-  const LIBRARY_KEY='zhuanzhuan:spinner:library:v2';
-  const MACHINE_KEY='zhuanzhuan:spinner:machine:v1';
-  const loaded=loadCustomTapes();
+  const LIBRARY_KEY=`${storageNamespace}:library:v2`;
+  const MACHINE_KEY=`${storageNamespace}:machine:v1`;
+  const loaded=hairstylePreview?{ok:true,tapes:[]}:loadCustomTapes();
   const legacyTapes=(loaded.ok?loaded.tapes:[]).map(copySpinnerTape);
   let storageBad=!loaded.ok,legacyWriteEnabled=false;
-  try{legacyWriteEnabled=loaded.ok&&!!localStorage.getItem(MIGRATION_KEY)}catch(e){}
+  try{legacyWriteEnabled=!hairstylePreview&&loaded.ok&&!!localStorage.getItem(MIGRATION_KEY)}catch(e){}
 
   function readLibrarySnapshot(){
     try{
@@ -195,7 +202,8 @@ if(typeof document!=='undefined'){
   }
 
   const savedLibrary=readLibrarySnapshot();
-  let tapes=savedLibrary?savedLibrary:spinnerSeededReels();
+  const defaultTapes=()=>hairstylePreview?.tapes.map(copySpinnerTape)??spinnerSeededReels();
+  let tapes=savedLibrary??defaultTapes();
   if(!savedLibrary&&loaded.ok){
     const custom=loaded.tapes.filter(t=>!tapes.some(x=>x.id===t.id)).map(t=>copySpinnerTape({...t,source:t.source||'legacy-import'}));
     tapes=[...tapes,...custom];
@@ -222,7 +230,11 @@ if(typeof document!=='undefined'){
     }
   }
   const savedMachine=readMachineSnapshot();
-  let slots=savedMachine?.slots||makeSlots(),mode=savedMachine?.mode||'combo',classic=savedMachine?.classic||{rule:{type:'all-same'},maxRounds:5};
+  const initialSlots=makeSlots().map((slot,index)=>{
+    const reelId=hairstylePreview?.initialReels[index];
+    return reelId&&tapes.some(tape=>tape.id===reelId)?{...slot,tapeRef:reelId,enabled:true}:slot;
+  });
+  let slots=savedMachine?.slots||initialSlots,mode=savedMachine?.mode||'combo',classic=savedMachine?.classic||{rule:{type:'all-same'},maxRounds:5};
   function saveMachineSnapshot(){
     try{
       localStorage.setItem(MACHINE_KEY,JSON.stringify({version:1,slots:slots.map(copySlotData),mode,classic}));
@@ -286,7 +298,7 @@ if(typeof document!=='undefined'){
     if(!storageBad){el.storage.innerHTML=rejected+sync;return}
     el.storage.innerHTML=`<div class="error-box">本地卡带读取失败。原始数据没有被覆盖。 <button id="blankStart" type="button">从空白开始</button></div>${sync}`;
     const button=$('blankStart');
-    if(button)button.onclick=()=>{tapes=spinnerSeededReels();storageBad=false;legacyWriteEnabled=true;persistLibrary();renderAll()}
+    if(button)button.onclick=()=>{tapes=defaultTapes();storageBad=false;legacyWriteEnabled=!hairstylePreview;persistLibrary();renderAll()}
   }
 
   function slotHtml(slot,index,map){
@@ -753,7 +765,7 @@ if(typeof document!=='undefined'){
   function renderAll(){renderStorage();renderSlots();renderRack();if(activeInstallReelId&&!el.installOverlay.hidden)renderInstall();if(editorDraft&&!el.editorOverlay.hidden)renderCandidates()}
   renderAll();
 
-  if(globalThis.SharedGameConfig?.isConfigured?.()){
+  if(!hairstylePreview&&globalThis.SharedGameConfig?.isConfigured?.()){
     const localBeforeSync={
       tapes:tapes.map(copySpinnerTape),
       slots:slots.map(copySlotData),
