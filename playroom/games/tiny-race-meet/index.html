@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16241a">
+<title>小东西赛跑大会｜星叶小游戏屋</title>
+<link rel="stylesheet" href="style.css?v=6">
+</head>
+<body>
+<main class="app">
+  <nav class="nav topbar" aria-label="游戏导航"><a href="../../" aria-label="返回游戏屋">← 返回游戏屋</a></nav>
+  <header class="hero">
+    <div class="crown" aria-hidden="true">👑</div>
+    <h1>小东西赛跑大会</h1>
+  </header>
+
+  <section class="panel setup">
+    <div class="head"><h2>🌿 参赛选手</h2><span class="hint">2～5 名</span></div>
+    <div class="roster">
+      <div id="racerEditor" class="racer-editor"></div>
+      <button id="addRacerBtn" class="add-card" type="button"><span class="plus">＋</span><span>加一个选手</span></button>
+    </div>
+    <div id="formMessage" class="form-message" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="panel arena">
+    <div class="head"><h2>🏟️ 赛马场</h2>
+      <div class="race-controls">
+        <label class="laps-label" for="lapsInput">🚩 圈数</label>
+        <div class="stepper"><button id="lapsMinus" type="button" aria-label="减少圈数">−</button><input id="lapsInput" type="number" min="1" max="10" value="3" inputmode="numeric" aria-label="圈数"><button id="lapsPlus" type="button" aria-label="增加圈数">＋</button></div>
+        <span id="raceStatus" class="race-status" hidden>等待发车</span>
+      </div>
+    </div>
+    <div class="track-wrap">
+      <div class="race-led" role="status" aria-label="现场解说"><span class="led-tag" aria-hidden="true">📣 LIVE</span><div class="led-window"><div id="commentary" class="led-stack" aria-live="polite"><div class="led-page"><div class="led-line">准备发车</div></div></div></div></div>
+      <svg id="raceSvg" viewBox="0 0 900 560" role="img" aria-label="五条同心椭圆赛道">
+        <defs>
+          <filter id="markerShadow" x="-50%" y="-50%" width="200%" height="200%">
+            <feDropShadow dx="0" dy="5" stdDeviation="5" flood-opacity=".26"/>
+          </filter>
+        </defs>
+        <rect class="field" x="36" y="34" width="828" height="492" rx="58"/>
+        <ellipse id="lane-1" class="lane" cx="450" cy="280" rx="360" ry="210"/>
+        <ellipse id="lane-2" class="lane" cx="450" cy="280" rx="332" ry="182"/>
+        <ellipse id="lane-3" class="lane" cx="450" cy="280" rx="304" ry="154"/>
+        <ellipse id="lane-4" class="lane" cx="450" cy="280" rx="276" ry="126"/>
+        <ellipse id="lane-5" class="lane" cx="450" cy="280" rx="248" ry="98"/>
+        <line class="finish-line" x1="450" y1="68" x2="450" y2="192"/>
+        <text class="finish-label" x="462" y="82">START / FINISH</text>
+        <g id="markerLayer"></g>
+      </svg>
+      <button id="startRaceBtn" class="start-btn track-start" type="button">🏁 开跑！</button>
+    </div>
+  </section>
+
+  <section class="panel scores">
+    <div class="mini-title">🏆 赛况 · 计分板</div>
+    <div id="scoreboard" class="scoreboard"></div>
+  </section>
+</main>
+<div id="raceResultOverlay" class="race-result-overlay" hidden>
+  <section id="resultPanel" class="result race-result-card" role="dialog" aria-modal="true" aria-labelledby="raceResultTitle">
+    <header class="race-result-head"><span aria-hidden="true">🏆</span><h2 id="raceResultTitle">本场赛报</h2>
+      <button id="closeRaceResult" type="button" aria-label="关闭赛报">×</button></header>
+    <div id="resultContent" class="race-result-body"></div>
+    <div class="race-result-actions"><button id="rerunBtn" class="start-btn" type="button">🔁 同样选手再跑一场</button>
+      <button id="doneRaceResult" class="start-btn secondary" type="button">收起结果</button></div>
+  </section>
+</div>
+<script src="core.js?v=2"></script>
+<script src="app.js?v=5"></script>
+</body>
+</html>

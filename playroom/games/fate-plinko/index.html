@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2f4a35">
+<title>命运弹珠机｜星叶小游戏屋</title>
+<link rel="stylesheet" href="style.css?v=5">
+</head>
+<body>
+<main class="app">
+  <nav class="top-bar">
+    <a class="back" href="../../index.html" aria-label="返回小游戏屋"><span aria-hidden="true">←</span><span>返回小游戏屋</span></a>
+    <h1 class="brand">命运弹珠机 <span aria-hidden="true">🐾</span></h1>
+    <span class="top-balance" aria-hidden="true"></span>
+  </nav>
+
+  <p class="tagline">放下一颗小球，看看它的去向吧 <span aria-hidden="true">♡</span></p>
+
+  <section class="machine">
+    <div class="board-wrap">
+      <div class="cat-bubble" aria-hidden="true">往下吧～</div>
+      <svg class="board-cat" viewBox="0 0 100 82" width="86" aria-hidden="true">
+        <ellipse cx="33" cy="72" rx="11" ry="8" fill="#fbf6e9" stroke="#33312f" stroke-width="2.2"/>
+        <ellipse cx="67" cy="72" rx="11" ry="8" fill="#fbf6e9" stroke="#33312f" stroke-width="2.2"/>
+        <path d="M22 22 L31 3 L45 18 Z" fill="#33312f"/>
+        <path d="M78 22 L69 3 L55 18 Z" fill="#33312f"/>
+        <path d="M28 17 L32 8 L39 16 Z" fill="#e79aa4"/>
+        <path d="M72 17 L68 8 L61 16 Z" fill="#e79aa4"/>
+        <path d="M19 42 Q19 13 50 13 Q81 13 81 42 Q81 66 50 66 Q19 66 19 42 Z" fill="#33312f"/>
+        <path d="M35 46 Q35 61 50 61 Q65 61 65 46 Q65 39 50 39 Q35 39 35 46 Z" fill="#fbf6e9"/>
+        <path d="M31 41 Q36 47 41 41" fill="none" stroke="#fbf6e9" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M59 41 Q64 47 69 41" fill="none" stroke="#fbf6e9" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M47 47 L53 47 L50 51 Z" fill="#e79aa4"/>
+        <circle cx="33" cy="52" r="3.6" fill="#f3b6bd" opacity=".75"/>
+        <circle cx="67" cy="52" r="3.6" fill="#f3b6bd" opacity=".75"/>
+      </svg>
+      <svg id="plinkoSvg" viewBox="0 0 900 720" role="img" aria-label="八层钉子九槽位的命运弹珠机">
+        <defs>
+          <filter id="ballShadow" x="-80%" y="-80%" width="260%" height="260%">
+            <feDropShadow dx="0" dy="6" stdDeviation="6" flood-opacity=".3"/>
+          </filter>
+          <filter id="softDepth" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="12" stdDeviation="16" flood-opacity=".22"/>
+          </filter>
+          <radialGradient id="pegGrad" cx="35%" cy="30%" r="75%">
+            <stop offset="0" stop-color="#f2dfb6"/><stop offset="55%" stop-color="#dabf88"/><stop offset="100%" stop-color="#c2a267"/>
+          </radialGradient>
+          <radialGradient id="ballGrad" cx="34%" cy="28%" r="82%">
+            <stop offset="0" stop-color="#f6ada6"/><stop offset="45%" stop-color="#d15f57"/><stop offset="100%" stop-color="#a63d38"/>
+          </radialGradient>
+          <linearGradient id="cabinetGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#548363"/><stop offset="100%" stop-color="#2f4a35"/>
+          </linearGradient>
+          <linearGradient id="fieldGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fdf8ec"/><stop offset="100%" stop-color="#f2e7cf"/>
+          </linearGradient>
+          <linearGradient id="trayGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ecdcb8"/><stop offset="100%" stop-color="#d9c496"/>
+          </linearGradient>
+        </defs>
+
+        <rect class="cabinet" x="24" y="28" width="852" height="664" rx="66" fill="url(#cabinetGrad)" filter="url(#softDepth)"/>
+        <rect class="cabinet-bevel" x="40" y="44" width="820" height="632" rx="54"/>
+
+        <rect class="field" x="58" y="104" width="784" height="474" rx="34" fill="url(#fieldGrad)"/>
+        <rect class="field-edge" x="58" y="104" width="784" height="474" rx="34"/>
+
+        <path class="hopper" d="M398 50 H502 Q516 50 512 64 L486 104 H414 L388 64 Q384 50 398 50 Z" fill="url(#trayGrad)"/>
+        <circle class="drop-peg" cx="450" cy="74" r="15"/>
+
+        <rect class="tray" x="58" y="566" width="784" height="122" rx="30" fill="url(#trayGrad)"/>
+
+        <g id="pegLayer"></g>
+        <g id="slotLayer"></g>
+        <g id="slotLabels"></g>
+        <circle id="ball" class="ball" cx="450" cy="92" r="15" filter="url(#ballShadow)"/>
+      </svg>
+    </div>
+
+    <button id="dropBtn" class="drop-btn" type="button">发球！</button>
+
+  </section>
+
+  <section class="plan-shelf-wrap" aria-labelledby="planShelfTitle">
+    <div class="plan-shelf-head">
+      <div><h2 id="planShelfTitle">弹珠方案架</h2><p id="activePlanInfo">正在读取当前方案…</p></div>
+      <span aria-hidden="true">🎯</span>
+    </div>
+    <div id="planShelf" class="plan-shelf" aria-label="弹珠方案"></div>
+  </section>
+
+  <div id="localMessage" class="local-message" aria-live="polite"></div>
+</main>
+
+<div id="plinkoResultOverlay" class="plinko-result-overlay" hidden>
+    <section class="plinko-result-card" role="dialog" aria-modal="true" aria-labelledby="plinkoResultTitle">
+      <header class="plinko-result-head">
+        <span aria-hidden="true">🔴</span>
+        <h2 id="plinkoResultTitle">本次结果</h2>
+        <button id="plinkoResultClose" class="plinko-result-close" type="button" aria-label="关闭结果">×</button>
+      </header>
+      <div id="plinkoResultBody" class="plinko-result-body"></div>
+      <button id="plinkoResultDone" class="plinko-result-done" type="button">收起结果</button>
+    </section>
+  </div>
+<div id="planEditorOverlay" class="plan-editor-overlay" hidden>
+    <section id="planEditorDialog" class="plan-editor-dialog" role="dialog" aria-modal="true" aria-labelledby="planEditorTitle">
+      <header class="plan-editor-head">
+        <div><span>整套九格</span><h2 id="planEditorTitle">编辑方案</h2></div>
+        <button id="planEditorClose" class="icon-x" type="button" aria-label="关闭方案编辑">✕</button>
+      </header>
+      <label class="plan-name-field"><span>方案名称</span><input id="planName" maxlength="60" placeholder="给这套九格起个名字"></label>
+      <div id="planSlotEditor" class="plan-slot-editor" aria-label="九个必填结果"></div>
+      <p id="planEditorError" class="plan-editor-error" role="alert"></p>
+      <footer class="plan-editor-actions">
+        <button id="planDelete" class="plan-delete" type="button">删除方案</button>
+        <button id="planSave" class="plan-save" type="button">保存方案</button>
+      </footer>
+    </section>
+</div>
+<script src="core.js?v=3"></script>
+<script src="app.js?v=4"></script>
+</body>
+</html>

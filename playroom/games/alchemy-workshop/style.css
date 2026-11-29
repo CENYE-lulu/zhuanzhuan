@@ -1,0 +1,511 @@
+:root{
+  --ink:#ece7d8;--muted:#a89f8e;--night:#0d1412;--night-2:#121d19;--panel:#17231fdd;--panel-2:#1d2c26;
+  --line:#415147;--gold:#c5a56a;--gold-soft:#e0c790;--berry:#9f5360;--berry-2:#633743;--green:#667d5e;--paper:#d9c8a5;
+  --shadow:0 24px 70px #0008;--radius:24px;--serif:"Iowan Old Style","Palatino Linotype","Noto Serif SC",serif;
+}
+*{box-sizing:border-box}html{background:var(--night)}body{margin:0;min-height:100vh;overflow-x: hidden;color:var(--ink);font-family:Inter,"Noto Sans SC",system-ui,sans-serif;background:
+radial-gradient(circle at 18% -10%,#35534355,transparent 38rem),radial-gradient(circle at 90% 20%,#6b3f4933,transparent 34rem),linear-gradient(155deg,#0b1210,#101815 48%,#0a100e)}
+button,a{font:inherit}.ambient{position:fixed;border-radius:999px;filter:blur(90px);pointer-events:none;opacity:.2}.ambient-a{width:28rem;height:28rem;background:#406552;left:-12rem;top:10rem}.ambient-b{width:24rem;height:24rem;background:#784955;right:-10rem;top:36rem}
+.alchemy-shell{width:min(1500px,calc(100% - 32px));margin:auto;padding:28px 0 70px;position:relative}.workshop-header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;padding:18px 4px 30px;border-bottom:1px solid #ffffff16;margin-bottom:24px}.title-lockup{text-align:center}.eyebrow,.panel-kicker{font-size:.68rem;letter-spacing:.2em;color:var(--gold);text-transform:uppercase}.title-lockup h1{font:700 clamp(2.2rem,5vw,4.2rem)/.95 var(--serif);margin:.35rem 0 .7rem;letter-spacing:.08em}.title-lockup>p:last-child{margin:0;color:var(--muted);font-size:.9rem}.back-link{color:var(--muted);text-decoration:none;justify-self:start}.back-link:hover{color:var(--gold-soft)}
+.ghost-button,.text-button,.paper-button{border:1px solid var(--line);color:var(--ink);background:#ffffff08;border-radius:999px;padding:.72rem 1rem;cursor:pointer}.ghost-button{justify-self:end}.ghost-button:hover,.paper-button:hover{border-color:var(--gold);background:#c5a56a12}.ghost-button.small{font-size:.78rem;padding:.55rem .8rem}.text-button{border:0;padding:.2rem;color:var(--muted);background:transparent}.text-button:hover{color:var(--gold-soft)}
+.panel{background:linear-gradient(180deg,#1b2924e8,#121d19eb);border:1px solid #6c796d38;border-radius:var(--radius);box-shadow:var(--shadow);backdrop-filter:blur(18px);position:relative;overflow:hidden}.panel:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 1px #ffffff0b}.panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:18px}.panel-heading.compact{margin-bottom:2px}.panel-heading h2{font:600 1.15rem var(--serif);margin:.22rem 0 0;letter-spacing:.04em}.tiny-note{font-size:.72rem;color:var(--muted)}
+.workbench{display:grid;grid-template-columns:minmax(270px,1fr) minmax(330px,1.08fr) minmax(270px,.88fr);gap:18px;align-items:stretch}.ingredient-cabinet,.cauldron-stage,.recipe-notebook{padding:20px;min-height:650px}.ingredient-cabinet:before{content:"";position:absolute;inset:76px 16px 18px;border:1px solid #0006;border-radius:14px;box-shadow:inset 0 0 0 7px #2b201850;pointer-events:none}
+.category-tabs{display:flex;gap:7px;overflow:auto;padding:2px 2px 12px;scrollbar-width:none;position:relative;z-index:1}.category-tabs::-webkit-scrollbar{display:none}.category-tab{flex:0 0 auto;border:1px solid #45564b;background:#101a17;color:var(--muted);padding:.55rem .72rem;border-radius:11px;cursor:pointer}.category-tab[aria-selected="true"]{color:#17130c;background:linear-gradient(#e1c995,#b8965e);border-color:#e0c790;box-shadow:0 8px 22px #0005}.ingredient-shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;position:relative;z-index:1;max-height:515px;overflow:auto;padding:8px}.ingredient-card{min-width:0;border:1px solid #443d30;background:linear-gradient(180deg,#2b241d,#191713);border-radius:12px;color:var(--ink);padding:11px 7px 9px;cursor:pointer;text-align:center;box-shadow:inset 0 -7px #0002}.ingredient-card:hover{transform:translateY(-2px);border-color:#98794d}.ingredient-card .icon{font-size:1.45rem;display:block}.ingredient-card .name{display:block;font-size:.74rem;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ingredient-card .add{display:block;color:var(--gold);font-size:.65rem;margin-top:3px}
+.cauldron-stage{text-align:center;background:radial-gradient(circle at 50% 30%,#293a31,#15211d 45%,#101815 74%)}.stage-stars{color:#cbb88658;letter-spacing:.35em;font-size:.75rem}.cauldron-wrap{height:285px;display:flex;align-items:center;justify-content:center;position:relative}.cauldron{width:230px;height:175px;position:relative;filter:drop-shadow(0 20px 20px #0007);z-index:2}.cauldron-rim{position:absolute;left:9px;right:9px;top:28px;height:36px;border-radius:50%;background:linear-gradient(#403f3b,#171a18);border:5px solid #6d665b;z-index:4}.brew-surface{position:absolute;left:24px;right:24px;top:39px;height:27px;border-radius:50%;background:radial-gradient(circle at 45% 30%,#bddaa0,#668759 48%,#304b39);box-shadow:0 0 32px #7cb06c66;z-index:5;overflow:hidden}.brew-surface i{position:absolute;width:9px;height:9px;border:1px solid #e4ffd0;border-radius:50%;animation:bubble 2.2s infinite}.brew-surface i:nth-child(1){left:20%;top:12px}.brew-surface i:nth-child(2){left:43%;top:3px;animation-delay:.7s}.brew-surface i:nth-child(3){left:70%;top:14px;animation-delay:1.1s}.brew-surface i:nth-child(4){left:57%;top:18px;animation-delay:1.6s}.cauldron-body{position:absolute;left:24px;right:24px;top:49px;height:115px;border-radius:12% 12% 45% 45%/18% 18% 66% 66%;background:linear-gradient(90deg,#171a18,#4d4b44 45%,#252823 78%);border:2px solid #676057;box-shadow:inset 16px -16px #0005}.leaf-mark{font:700 2rem var(--serif);color:#a58b5b88;position:absolute;left:50%;top:48%;transform:translate(-50%,-50%)}.cauldron-leg{position:absolute;bottom:-5px;width:20px;height:42px;background:#242520;border-radius:0 0 12px 12px}.cauldron-leg.left{left:55px;transform:rotate(17deg)}.cauldron-leg.right{right:55px;transform:rotate(-17deg)}.flame{position:absolute;bottom:26px;display:flex;gap:1px;z-index:1}.flame i{width:34px;height:62px;border-radius:50% 50% 48% 48%;background:linear-gradient(#e4c16d,#9e4d3a);filter:blur(1px);transform-origin:50% 100%;animation:flame 1.4s ease-in-out infinite alternate}.flame i:nth-child(2){height:82px;animation-delay:.3s}.flame i:nth-child(3){height:50px;animation-delay:.6s}
+.basket-card{border:1px solid #53615666;background:#0a1210aa;border-radius:16px;padding:13px;text-align:left}.basket-head{display:flex;justify-content:space-between;align-items:center;font-size:.82rem}.basket-list{display:flex;flex-wrap:wrap;gap:7px;min-height:48px;margin-top:9px}.basket-chip{display:flex;align-items:center;gap:5px;border:1px solid #556459;border-radius:999px;background:#1c2923;padding:5px 7px;font-size:.72rem}.basket-chip button{border:0;background:transparent;color:var(--ink);cursor:pointer;padding:2px 4px}.empty-state{color:#777f77;font-size:.76rem;margin:auto}.brew-button{width:100%;border:1px solid #d4b775;background:linear-gradient(135deg,#d8bd7d,#9b7744);color:#17130d;border-radius:16px;padding:13px 16px;margin-top:12px;cursor:pointer;box-shadow:0 12px 30px #0005}.brew-button span{font:700 1rem var(--serif);display:block}.brew-button small{display:block;opacity:.72;margin-top:2px}.brew-button:disabled{cursor:not-allowed;filter:grayscale(.8);opacity:.42}.cauldron-stage.is-brewing .cauldron{animation:brew-shake .7s ease-in-out infinite}.cauldron-stage.is-brewing .brew-surface{box-shadow:0 0 58px #d5edaa99}
+.recipe-notebook{background:linear-gradient(160deg,#1b2722,#151c19)}.recipe-paper{position:relative;background:linear-gradient(165deg,#d7c7a4,#bfae89);color:#3d3427;border-radius:7px;padding:28px 22px 22px;min-height:450px;box-shadow:0 18px 34px #0006, inset 0 0 40px #795c2f26;transform:rotate(.35deg);font-family:var(--serif)}.recipe-paper:before{content:"";position:absolute;inset:7px;border:1px solid #66543b40;pointer-events:none}.paper-pin{position:absolute;right:17px;top:13px;color:#7e6338}.paper-number{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:#79684d}.recipe-paper h3{font-size:1.45rem;line-height:1.25;margin:20px 0}.recipe-paper p{line-height:1.8}.clue-meta{display:flex;gap:6px;flex-wrap:wrap}.clue-meta span{font:600 .7rem system-ui;border:1px solid #6e5d4480;padding:4px 7px;border-radius:999px}.hint-list{padding-left:1.2rem}.hint-list li{margin:.65rem 0}.paper-actions{display:grid;gap:8px;margin-top:26px}.paper-button{color:#4d3d29;border-color:#77614388;background:#fff3}.paper-button.quiet{background:transparent}
+.result-card{margin-top:18px;padding:24px;display:grid;grid-template-columns:1.35fr .65fr;gap:28px;align-items:center;background:linear-gradient(120deg,#1b2924,#251c1f)}.result-card[hidden]{display:none}.result-type{display:inline-block;font-size:.68rem;letter-spacing:.16em;color:var(--gold);text-transform:uppercase}.result-copy h2{font:700 clamp(1.8rem,4vw,3rem) var(--serif);margin:.4rem 0}.result-description{color:var(--muted);line-height:1.8}.effect-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}.effect-list div{border-left:2px solid var(--gold);padding-left:12px}.effect-list dt{font-size:.7rem;color:var(--gold);margin-bottom:5px}.effect-list dd{margin:0;font-size:.86rem;line-height:1.6}.result-copy blockquote{margin:18px 0 0;padding:14px 16px;border:1px solid #6a5742;background:#0d1512;border-radius:12px;font:italic .9rem/1.8 var(--serif);color:#d7c9ae}.result-bottle-zone{text-align:center}
+.potion-bottle{width:120px;height:190px;margin:0 auto 14px;position:relative;border:4px solid #dbe8df8f;background:#d9ece021;border-radius:34px 34px 42px 42px;box-shadow:inset 10px 0 #ffffff13,0 20px 35px #0007}.potion-bottle:before{content:"";position:absolute;width:52px;height:50px;left:50%;top:-42px;transform:translateX(-50%);border:4px solid #dbe8df8f;border-bottom:0;background:#d9ece018;border-radius:9px 9px 0 0}.potion-bottle.shape-slender{width:84px;height:205px;border-radius:25px}.potion-bottle.shape-flask{width:145px;height:160px;border-radius:50% 50% 35% 35%}.potion-bottle.shape-drop{width:116px;height:180px;border-radius:60% 60% 48% 48%}.potion-bottle.shape-hex{border-radius:20px;clip-path:polygon(20% 0,80% 0,100% 20%,92% 100%,8% 100%,0 20%)}.potion-bottle.shape-chubby{width:145px;height:165px;border-radius:50px}.potion-bottle.shape-traveler{width:100px;height:185px;border-radius:28px}.bottle-liquid{position:absolute;left:6px;right:6px;bottom:6px;height:64%;background:linear-gradient(#8fae7666,#577358cc);border-radius:12px 12px 32px 32px}.tone-rose .bottle-liquid{background:linear-gradient(#d47c9066,#853f55cc)}.tone-amber .bottle-liquid,.tone-gold .bottle-liquid{background:linear-gradient(#e2b65d77,#8e5b25dd)}.tone-blue .bottle-liquid{background:linear-gradient(#8abfd488,#396d83dd)}.tone-smoke .bottle-liquid{background:linear-gradient(#83858477,#313332dd)}.tone-clear .bottle-liquid{background:linear-gradient(#d5ebdf88,#89ada2bb)}.bottle-shine{position:absolute;left:18px;top:22px;width:12px;height:70px;border-radius:999px;background:#fff4}.bottle-charm{position:absolute;right:-22px;top:62px;color:var(--gold);font-size:1.35rem}.result-bottle-zone p{color:var(--muted);font-size:.76rem}
+.packaging-station,.codex-section{padding:22px;margin-top:18px}.packaging-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}.packaging-grid>div{min-width:0}.packaging-grid h3{font:600 .9rem var(--serif);color:#cfc4af;margin:0 0 8px}.shelf-scroll{position:relative}.shelf-scroll::after{content:"";position:absolute;top:0;right:0;bottom:9px;width:26px;pointer-events:none;background:linear-gradient(90deg,transparent,#15211dcc)}.bottle-shelf,.decoration-shelf{display:flex;gap:9px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;padding:5px 2px 9px;-webkit-overflow-scrolling:touch}.bottle-shelf::-webkit-scrollbar,.decoration-shelf::-webkit-scrollbar{height:4px}.bottle-shelf::-webkit-scrollbar-thumb,.decoration-shelf::-webkit-scrollbar-thumb{background:#4a5a4f;border-radius:9px}.choice-card{flex:0 0 auto;scroll-snap-align:start;min-width:92px;border:1px solid #455249;background:#101915;color:var(--ink);border-radius:13px;padding:9px;cursor:pointer;text-align:center}.choice-card[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 2px #c5a56a33;background:#2c271c}.choice-card .mini{font-size:1.25rem;display:block;margin-bottom:4px}.choice-card .label{font-size:.68rem;color:var(--muted)}
+.codex-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.codex-card{min-height:230px;border:1px solid #455249;background:linear-gradient(145deg,#141e1a,#0e1513);border-radius:16px;padding:16px;position:relative;overflow:hidden}.codex-card.discovered{background:radial-gradient(circle at 80% 15%,#806b3a33,transparent 40%),linear-gradient(145deg,#19261f,#111815);border-color:#7d704f}.codex-card .index{font-size:.65rem;color:var(--gold);letter-spacing:.12em}.codex-card h3{font:600 1.05rem var(--serif);margin:.6rem 0}.codex-card p{font-size:.74rem;color:var(--muted);line-height:1.6}.codex-card .locked-mark{font:700 2rem var(--serif);color:#746b5a}.codex-card .codex-actions{display:flex;gap:6px;flex-wrap:wrap;position:absolute;left:14px;bottom:14px}.codex-card button{border:1px solid #48564d;background:#1b2722;color:var(--ink);border-radius:999px;padding:5px 8px;font-size:.68rem;cursor:pointer}.codex-card button.active{border-color:var(--gold);color:var(--gold-soft)}
+.storage-warning{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 14px;background:#3a2424;color:#f4ded4;border-bottom:1px solid #80514d;font-size:.8rem}.storage-warning span{color:#d7bbb0}.storage-warning button{border:1px solid #b17d6f;background:#fff1;color:#fff;border-radius:999px;padding:5px 9px;cursor:pointer}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@keyframes bubble{0%,100%{transform:translateY(8px) scale(.6);opacity:.15}50%{transform:translateY(-9px) scale(1.1);opacity:.9}}@keyframes flame{from{transform:scale(.85,.95) rotate(-3deg)}to{transform:scale(1.08,1.03) rotate(3deg)}}@keyframes brew-shake{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-2px) rotate(-.8deg)}75%{transform:translateX(2px) rotate(.8deg)}}
+@media (max-width:1100px){.workbench{grid-template-columns:1fr 1fr}.recipe-notebook{grid-column:1/-1;min-height:auto}.recipe-paper{min-height:330px}.codex-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:720px){.alchemy-shell{width:min(100% - 18px,620px);padding-top:10px}.workshop-header{grid-template-columns:1fr auto;gap:12px;padding-bottom:18px}.title-lockup{grid-column:1/-1;grid-row:1;text-align:left}.back-link{grid-row:2}.ghost-button{grid-row:2}.title-lockup h1{font-size:2.5rem}.workbench{grid-template-columns:1fr}.ingredient-cabinet,.cauldron-stage,.recipe-notebook{min-height:0;padding:16px}.ingredient-shelf{grid-template-columns:repeat(4,minmax(0,1fr));max-height:none}.cauldron-wrap{height:245px}.cauldron{transform:scale(.88)}.recipe-notebook{grid-column:auto}.recipe-paper{min-height:300px}.result-card{grid-template-columns:1fr;text-align:left}.result-bottle-zone{order:-1}.effect-list,.packaging-grid{grid-template-columns:1fr}.codex-grid{grid-template-columns:1fr 1fr}.panel{border-radius:18px}.storage-warning{align-items:flex-start;flex-wrap:wrap}}
+@media (max-width:430px){.ingredient-shelf{grid-template-columns:repeat(3,minmax(0,1fr))}.codex-grid{grid-template-columns:1fr}.workshop-header{padding-left:3px;padding-right:3px}.back-link,.ghost-button{font-size:.72rem}.panel-heading{align-items:flex-start}.result-card{padding:18px}}
+@media (prefers-reduced-motion: reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+
+.swipe-hint{font:400 .62rem var(--sans);color:#8f8676;letter-spacing:.02em;float:right;margin-top:.18rem}
+@media (max-width:720px){
+  .alchemy-shell{padding:6px 0 48px}
+  .workshop-header{padding:10px 4px 14px;margin-bottom:16px}
+  .title-lockup h1{font-size:2rem;margin:.2rem 0 .4rem}
+  .title-lockup>p:last-child{font-size:.8rem}
+  .workbench{gap:12px}
+  .ingredient-cabinet,.cauldron-stage,.recipe-notebook{padding:14px}
+  .panel-heading{margin-bottom:12px}
+  .cauldron-wrap{height:190px}
+  .cauldron{transform:scale(.74)}
+  .stage-stars{display:none}
+  .packaging-station,.codex-section{padding:16px}
+  .packaging-grid{gap:16px}
+  .codex-grid{gap:9px}
+  .codex-card{min-height:0;padding:12px}
+  .codex-card h3{margin:.4rem 0;font-size:1rem}
+  .codex-card p{font-size:.72rem}
+  .codex-card .codex-actions{position:static;left:auto;bottom:auto;margin-top:10px}
+}
+@media (max-width:480px){
+  .ingredient-shelf{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .ingredient-card .name{font-size:.7rem}
+  .cauldron-wrap{height:168px}
+  .cauldron{transform:scale(.66)}
+  .choice-card{min-width:82px;padding:8px}
+  .choice-card .mini{font-size:1.15rem}
+  .recipe-paper{padding:20px 16px 18px;min-height:240px}
+  .title-lockup h1{font-size:1.8rem}
+  .codex-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .codex-card{padding:11px;border-radius:13px}
+  .codex-card .index{font-size:.6rem}
+  .codex-card h3{font-size:.92rem}
+  .codex-card .locked-mark{font-size:1.5rem}
+  .codex-card button{padding:5px 7px;font-size:.64rem}
+}
+
+/* 图鉴改为弹窗（由「打开图鉴」开合），把最长的一段收进 overlay，不再撑长页面 */
+.codex-section{display:none}
+.codex-section.open{display:block;position:fixed;inset:0;z-index:60;margin:0;overflow-y:auto;padding:18px 18px 42px;border:0;border-radius:0;background:rgba(10,16,14,.95);backdrop-filter:blur(8px)}
+.codex-section.open>.panel-heading{max-width:1100px;margin:0 auto 14px;position:sticky;top:0;padding:10px 2px;background:linear-gradient(180deg,#0b110f,#0b110fe0);z-index:1}
+.codex-section.open>.codex-grid{max-width:1100px;margin:0 auto}
+body.modal-open{overflow:hidden}
+
+/* 主操作压进一屏：材料架内部滚动、坩埚缩小、隐藏页头长描述 */
+@media (max-width:720px){
+  .ingredient-shelf{max-height:min(40vh,280px)}
+  .workshop-header .title-lockup>p:last-child{display:none}
+  .cauldron-wrap{height:140px}
+  .cauldron{transform:scale(.78)}
+  .recipe-paper{min-height:0;padding:16px 14px}
+  .recipe-paper h3{margin:10px 0;font-size:1.2rem}
+  .ingredient-cabinet,.cauldron-stage,.recipe-notebook{padding:14px}
+  .ingredient-card{padding:8px 5px 7px}
+  .ingredient-card .icon{font-size:1.2rem}
+  .ingredient-card .name{font-size:.68rem}
+  .ingredient-card .add{font-size:.6rem;margin-top:2px}
+  .ingredient-cabinet:before{inset:62px 12px 14px}
+  .panel-heading{margin-bottom:10px}
+}
+
+
+/* A2 · 炼金锅主视觉、旁侧药液架、谱台式残页与真正的结果浮层。 */
+.workbench{grid-template-columns:minmax(260px,.9fr) minmax(330px,1.25fr) minmax(250px,.85fr);align-items:start}
+.ingredient-cabinet,.cauldron-stage,.pending-desk{min-height:0;padding:20px}
+.cauldron-stage{overflow:visible;isolation:isolate}
+.cauldron-stage .recipe-notebook{position:absolute;z-index:12;left:10px;top:66px;width:min(180px,44%);min-height:0;padding:0;background:none;border:0}
+.recipe-mini{list-style:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:72px;min-height:88px;cursor:pointer;transform:rotate(-6deg);border:1px solid #92784a;border-radius:7px;background:linear-gradient(140deg,#e0d3b4,#b8a57e);color:#4c3c25;box-shadow:0 7px 18px #0008;font:700 1.05rem var(--serif)}
+.recipe-mini::-webkit-details-marker{display:none}.recipe-mini span{font-size:.7rem}
+.recipe-notebook[open] .recipe-paper{position:absolute;top:94px;left:0;width:min(330px,88vw);min-height:0;max-height:min(65vh,520px);overflow:auto;padding:18px 16px;z-index:13;box-shadow:0 14px 38px #000d}
+.recipe-notebook[open] .recipe-paper h3{font-size:1.14rem;margin:10px 0}
+.recipe-notebook[open] .recipe-paper .paper-actions{margin-top:12px}
+.pending-desk{max-height:min(690px,calc(100dvh - 180px));overflow:hidden;display:flex;flex-direction:column}
+.pending-desk .panel-heading{flex:none}.pending-desk .panel-heading h2 span{font:600 .85rem system-ui;color:var(--gold)}
+.pending-shelf{display:grid;gap:8px;overflow:auto;min-height:120px;padding:2px 5px 9px}
+.pending-item{width:100%;display:flex;align-items:center;gap:9px;min-width:0;text-align:left;cursor:pointer;border:1px solid #455449;border-radius:13px;padding:5px 9px;background:#121b17;color:var(--ink)}
+.pending-item:hover,.pending-item:focus-visible{border-color:var(--gold);background:#283329}
+.pending-icon{width:48px;height:78px;display:grid;place-items:center;flex:none}
+.pending-icon .potion-svg{width:46px;height:77px}
+.pending-copy{display:grid;gap:6px;min-width:0}.pending-copy strong{font:600 .78rem var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pending-copy small{font-size:.67rem;color:var(--muted)}.pending-notice{color:var(--gold-soft);font-size:.72rem;margin:0 0 8px}
+.pending-notice:empty{display:none}.pending-mobile-toggle{display:none}
+.result-card:not([hidden]){position:fixed;z-index:90;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(690px,calc(100vw - 26px));max-height:min(90dvh,800px);overflow:auto;margin:0;padding:26px 26px 78px;box-shadow:0 0 0 100vmax #030906d9,0 25px 80px #000a;border-color:#95825b;grid-template-columns:1.2fr .8fr}
+.result-card[hidden]{display:none}.result-actions{position:absolute;bottom:15px;left:22px;right:22px;display:flex;justify-content:flex-end;gap:9px}
+.result-actions .brew-button{width:auto;min-height:44px;margin:0;padding:10px 18px}
+.result-close{position:absolute;top:10px;right:10px;width:44px;height:44px;background:#222d26;color:var(--ink);border:1px solid #687262;border-radius:12px;cursor:pointer}
+.result-svg-bottle{min-height:152px;display:grid;place-items:center}.result-svg-bottle .potion-svg{display:block}
+body.alchemy-result-open{overflow:hidden}
+@media(max-width:1100px) and (min-width:721px){.workbench{grid-template-columns:minmax(270px,.85fr) minmax(330px,1.15fr)}.pending-desk{grid-column:1/-1;max-height:280px}.pending-shelf{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){
+  .alchemy-shell{padding-bottom:80px}
+  .workbench{display:flex;flex-direction:column;gap:10px}
+  .workbench>.cauldron-stage{order:0;width:100%;padding:14px;min-height:0}
+  .workbench>.ingredient-cabinet{order:1;width:100%;padding:14px;min-height:0}
+  .cauldron-stage .cauldron-wrap{height:218px}
+  .cauldron-stage .cauldron{transform:scale(.87)}
+  .cauldron-stage .recipe-notebook{left:7px;top:44px}
+  .recipe-notebook[open] .recipe-paper{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:92;width:min(350px,calc(100vw - 26px));max-height:78dvh}
+  .workbench>.pending-desk{display:none;position:fixed;z-index:80;left:8px;right:8px;bottom:61px;max-height:65dvh;padding:16px;border-color:var(--gold)}
+  .workbench>.pending-desk.open{display:flex}
+  .pending-mobile-toggle{display:flex;justify-content:space-between;align-items:center;position:fixed;z-index:79;bottom:0;left:0;right:0;width:100%;min-height:56px;padding:9px max(15px,env(safe-area-inset-left)) calc(9px + env(safe-area-inset-bottom));background:#25352a;border:1px solid #ad945f;color:#ead5a5;font:700 .9rem var(--serif);cursor:pointer}
+  .pending-mobile-toggle span{font:500 .75rem system-ui}
+  .result-card:not([hidden]){display:flex;flex-direction:column;gap:7px;max-height:90dvh;padding:50px 18px 84px;text-align:left}
+  .result-card .result-bottle-zone{order:-1}.result-card .result-svg-bottle{min-height:145px}
+  .result-card .effect-list{grid-template-columns:1fr 1fr;gap:8px}
+  .result-card .result-copy h2{font-size:1.65rem}
+  .result-card .result-description,.result-card .result-copy blockquote{line-height:1.45;margin:7px 0}
+  .result-actions{left:13px;right:13px;bottom:12px}
+  .result-actions>*{flex:1;min-height:44px}
+}
+@media(max-width:390px){.cauldron-stage .cauldron-wrap{height:203px}.cauldron-stage .cauldron{transform:scale(.81)}}
+
+
+/* A2 验收收尾：残页移到右手边并提供独立关闭钮，避免挡住锅区标题。 */
+.cauldron-stage .recipe-notebook{left:auto;right:10px;top:68px;width:76px;z-index:12}
+.recipe-notebook:not([open]) .recipe-popup{display:none}
+.cauldron-stage .recipe-popup{position:absolute;right:0;top:94px;width:min(330px,88vw);max-height:min(73dvh,550px);overflow:auto;border:1px solid #967d51;border-radius:13px;background:#d3c09a;box-shadow:0 20px 65px #000b;z-index:13}
+.cauldron-stage .recipe-notebook[open] .recipe-popup .recipe-paper{position:relative;top:auto;left:auto;right:auto;transform:none;width:100%;max-height:none;min-height:0;margin:0;padding:36px 17px 16px;overflow:visible;border-radius:0;box-shadow:none}
+.recipe-close{position:sticky;float:right;top:8px;right:8px;z-index:4;display:grid;place-items:center;width:42px;height:42px;margin:7px 8px -49px 0;border-radius:10px;border:1px solid #8f7953;background:#eee2c6;color:#483922;cursor:pointer;font-size:1rem}
+.recipe-close:hover,.recipe-close:focus-visible{border-color:#5e4829;background:#fff7e4}
+.cauldron-stage:has(.recipe-notebook[open]){z-index:81}
+.recipe-notebook:not([open]) .recipe-shade{display:none}
+.recipe-notebook[open] .recipe-shade{display:block;position:fixed;inset:0;width:100vw;height:100dvh;padding:0;border:0;border-radius:0;background:#070b09ad;cursor:default;z-index:11}
+.recipe-notebook[open] .recipe-popup{z-index:13}
+
+/* A2 新炼制台：锅回中央；材料采用预定轨道槽位，溢出如实计数。 */
+.ingredient-cabinet .simple-heading,.cauldron-stage .simple-heading{position:relative;display:flex;align-items:center;justify-content:center;min-height:28px;margin-bottom:8px}
+.ingredient-cabinet .simple-heading h2,.cauldron-stage .simple-heading h2{font:600 1.2rem var(--serif);margin:0;text-align:center}
+.ingredient-cabinet .simple-heading .tiny-note{position:absolute;right:0;top:5px;font-size:.64rem}
+.ingredient-cabinet .simple-heading h2{padding:0 76px}
+.cauldron-stage .recipe-notebook{top:8px;right:10px;width:56px}
+.cauldron-stage .recipe-mini{width:54px;min-height:54px;font-size:.85rem;gap:0}
+.cauldron-stage .recipe-mini span{font-size:.58rem}
+.cauldron-workspace{display:flex;flex-direction:column;align-items:stretch;gap:4px}
+.cauldron-workspace .cauldron-wrap{height:255px;width:100%;min-width:0;flex:none;isolation:isolate}
+.cauldron-workspace .cauldron{transform:scale(.86);z-index:4}
+.cauldron-workspace .flame{z-index:1}
+.orbit-materials{position:absolute;inset:0;z-index:5;pointer-events:none}
+.orbit-unit{position:absolute;left:var(--slot-x);top:var(--slot-y);transform:translate(-50%,-50%);display:grid;place-items:center;pointer-events:auto}
+.orbit-pick{display:grid;place-items:center;width:39px;height:39px;padding:5px;border:1px solid #697965b0;border-radius:50%;background:radial-gradient(circle at 35% 25%,#354438,#17251e 75%);color:var(--ink);cursor:pointer;box-shadow:0 4px 11px #0008;touch-action:manipulation}
+.orbit-pick .ingredient-art{width:26px;height:26px}
+.orbit-unit.selected .orbit-pick,.orbit-extra-item.selected .orbit-pick{border-color:var(--gold-soft);box-shadow:0 0 0 2px #d5b77666,0 5px 14px #0008}
+.orbit-remove{position:absolute;top:-18px;right:-18px;display:grid;place-items:center;width:29px;height:29px;padding:0;border:1px solid #efd7a1;border-radius:50%;background:#8d3f47;color:white;font-size:1.1rem;font-weight:700;cursor:pointer;z-index:10;touch-action:manipulation}
+.orbit-remove[hidden]{display:none}
+.orbit-empty{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:max-content;max-width:95%;font-size:.72rem;color:#b5a789;opacity:.88}
+.basket-footer{display:flex;align-items:center;justify-content:flex-start;min-height:29px;font-size:.77rem;color:#cec19d}
+.cauldron-workspace .cauldron-clear-button{position:absolute;left:0;bottom:0;z-index:7;display:grid;place-items:center;min-width:54px;min-height:32px;padding:5px 12px;color:var(--gold-soft);border:1px solid #5f6552;border-radius:9px;background:#142019ed;touch-action:manipulation}
+.cauldron-workspace .cauldron-clear-button:disabled{opacity:.35;cursor:not-allowed}
+.cauldron-workspace .cauldron-clear-button:focus-visible{outline:2px solid var(--gold-soft);outline-offset:2px}
+.orbit-overflow[hidden]{display:none}
+.orbit-overflow{display:flex;align-items:center;flex-wrap:wrap;gap:6px;max-height:111px;overflow-y:auto;padding:8px;border:1px solid #566050;background:#0b1511cc;border-radius:12px;overscroll-behavior:contain}
+.orbit-extra-title{flex:1 0 100%;margin:0;color:#dac89c;font-size:.69rem;text-align:left}
+.orbit-extra-item{position:relative;display:flex;align-items:center}
+.orbit-extra-item .orbit-pick{display:flex;gap:3px;width:auto;height:35px;max-width:138px;padding:4px 9px;border-radius:10px}
+.orbit-extra-item .orbit-pick .ingredient-art{width:20px;height:20px}
+.orbit-extra-item .orbit-pick span:last-child{font-size:.69rem;white-space:nowrap}
+.orbit-extra-item .orbit-remove{top:-14px;right:-10px}
+.cauldron-workspace>.brew-button{display:block;width:min(100%,300px);min-height:52px;align-self:center;margin:3px auto 0;padding:9px 12px}
+.cauldron-workspace>.brew-button small{font-size:.7rem}
+.ingredient-card:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.cauldron-stage.is-brewing .orbit-unit{animation:orbit-feed .72s ease-in forwards;pointer-events:none}
+.cauldron-stage.is-brewing .orbit-extra-item{animation:orbit-extra-feed .72s ease-in forwards;pointer-events:none}
+.cauldron-stage.is-brewing .orbit-materials{pointer-events:none}
+@keyframes orbit-feed{0%{opacity:1}100%{left:50%;top:50%;transform:translate(-50%,-50%) scale(.08);opacity:0}}
+@keyframes orbit-extra-feed{to{transform:translateY(-22px) scale(.3);opacity:0}}
+@media(max-width:720px){
+  .cauldron-stage .recipe-notebook{top:7px;right:7px;width:51px}
+  .cauldron-stage .recipe-mini{width:49px;min-height:52px}
+  .cauldron-workspace .cauldron-wrap{height:241px}
+  .cauldron-workspace .cauldron{transform:scale(.81)}
+  .cauldron-workspace>.brew-button{min-height:48px}
+  .orbit-unit .orbit-pick{width:35px;height:35px;padding:4px}
+  .orbit-unit .orbit-pick .ingredient-art{width:24px;height:24px}
+  .ingredient-cabinet .simple-heading .tiny-note{font-size:.6rem}
+}
+@media(max-width:390px){
+  .cauldron-workspace .cauldron-wrap{height:230px}
+  .cauldron-workspace .cauldron{transform:scale(.78)}
+}
+@media(prefers-reduced-motion:reduce){
+  .cauldron-stage.is-brewing .orbit-unit,.cauldron-stage.is-brewing .orbit-extra-item{animation:none;opacity:0}
+}
+/* 同一材料的图标只负责辨认，不改变其 id、分类、入锅规则。 */
+.ingredient-card .icon{display:grid;place-items:center;min-height:30px}
+.ingredient-art{display:block;width:26px;height:26px;flex:none;overflow:visible;filter:drop-shadow(0 1px 1px #0006)}
+.basket-name .ingredient-art{width:17px;height:17px;filter:none}
+
+
+/* A3：炼制与装瓶是两张独立桌面，手机只显示一组横向分类卡片。 */
+.packaging-station[hidden],.finished-shelf-section[hidden]{display:none!important}
+body.bottling-mode .workbench,body.bottling-mode .pending-mobile-toggle,
+body.bottling-mode .finished-shelf-section,body.bottling-mode #open-codex-button{display:none!important}
+body.bottling-mode .packaging-station{display:block}
+.packaging-station{margin:0;padding:22px;background:radial-gradient(circle at 44% 10%,#344232 0,#1b2924 48%,#111b17 100%);overflow:visible}
+.bottling-header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;margin-bottom:14px}
+.bottling-header>div{text-align:center;min-width:0}.bottling-header h2{font:700 1.5rem var(--serif);margin:3px 0}
+.bottling-header p{margin:2px 0;color:#dbc69d;font:.8rem var(--serif);overflow-wrap:anywhere}
+.bottling-header .ghost-button{justify-self:auto;min-height:41px;white-space:nowrap}
+.bottling-layout{display:grid;grid-template-columns:minmax(225px,.85fr) minmax(0,1.15fr);gap:18px;align-items:start}
+.bottling-preview{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:426px;padding:22px 12px 15px;border:1px solid #655e4580;border-radius:20px;background:radial-gradient(ellipse at 50% 45%,#4054408c,transparent 66%),linear-gradient(170deg,#223028,#0e1914 85%);box-shadow:inset 0 -13px #291b13a3;text-align:center}
+.bottling-preview-svg{min-height:322px;display:grid;place-items:center;width:100%;overflow:visible}
+.bottling-preview-svg .potion-svg{display:block;width:min(300px,100%);height:310px;max-width:100%;overflow:visible}
+.bottling-preview p{font:600 1rem var(--serif);margin:0 0 6px;color:#e7d8b0}
+.bottling-preview-hint{font-size:.69rem;line-height:1.4;color:var(--muted)}
+.bottling-controls{min-width:0;padding:14px;border:1px solid #5a624855;border-radius:18px;background:#101b16b8}
+.bottling-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-bottom:12px}
+.bottling-tabs button{min-width:0;min-height:40px;padding:7px 3px;border:1px solid #52604e;border-radius:10px;background:#1b2a21;color:#cbc8b4;font-size:.75rem;cursor:pointer}
+.bottling-tabs button[aria-selected="true"]{border-color:#e1bb7a;color:#261c11;background:linear-gradient(#e0c690,#b89a62)}
+.bottling-options{display:flex;align-items:stretch;gap:8px;overflow-x:auto;min-height:102px;padding:3px 3px 10px;scroll-snap-type:x proximity;scrollbar-width:thin;overscroll-behavior-x:contain}
+.bottling-options .choice-card{display:flex;flex:0 0 94px;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:87px;padding:7px;border-radius:12px}
+.bottling-options .choice-card .mini{display:grid;place-items:center;width:54px;height:50px;margin:0}
+.bottling-options .choice-card .mini .potion-svg{width:34px;height:49px;overflow:visible}
+.bottling-options .choice-card .mini .swatch{width:30px;height:30px;border:2px solid #e5d2a2;border-radius:50%}
+.bottling-options .choice-card .label{display:block;width:100%;font-size:.69rem;white-space:normal;line-height:1.3}
+.bottling-options .choice-card[aria-pressed="true"]{border-color:#e1bc77;box-shadow:inset 0 0 0 1px #e1bc77,0 0 0 1px #927943}
+.bottling-editor{padding:10px;border:1px solid #686046;border-radius:12px;background:#1c2920;margin:0 0 10px}
+.bottling-editor[hidden]{display:none}
+.bottling-editor label,.bottling-label-field{display:grid;gap:5px;font-size:.75rem;color:#d4c9ac}
+.bottling-editor .bottling-switch{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.bottling-editor input[type="checkbox"]{accent-color:#b99a64;width:18px;height:18px}
+.bottling-editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:8px}
+.bottling-editor select,.bottling-editor input[type="text"],.bottling-label-field input{width:100%;min-width:0;min-height:38px;padding:8px;border:1px solid #63705c;border-radius:8px;background:#0e1814;color:#efe6ce;font:inherit}
+.bottling-editor input:disabled,.bottling-editor select:disabled{opacity:.4}
+.bottling-tag-warning{min-height:16px;margin:6px 0 0;font-size:.72rem;color:#f3ba94;line-height:1.45}
+.bottling-label-field{margin:9px 0}
+.bottling-label-field[hidden]{display:none}
+.bottling-save-status{font-size:.73rem;line-height:1.45;color:#baa984;margin:10px 0 0;min-height:17px}
+.bottling-controls>.brew-button{max-width:100%;margin:8px 0 0;min-height:48px}
+.bottling-controls>.brew-button:disabled{opacity:.45}
+.finished-shelf-section{margin-top:14px;padding:17px}
+.finished-shelf-section .panel-heading{margin-bottom:9px}
+.finished-shelf-section h2{font:600 1.03rem var(--serif);margin:0}
+.finished-shelf{display:flex;flex-wrap:wrap;gap:8px;max-height:248px;overflow-y:auto}
+.finished-shelf .finished-item{display:flex;align-items:center;gap:5px;width:170px;max-width:100%;padding:7px;border:1px solid #57614a;border-radius:12px;background:#19271f;color:var(--ink);text-align:left;cursor:pointer}
+.finished-shelf .finished-item .potion-svg{width:47px;height:69px;flex:none}
+.finished-shelf .finished-item span{font-size:.72rem;overflow-wrap:anywhere}
+@media(max-width:720px){
+  .packaging-station{padding:12px}
+  .bottling-header{grid-template-columns:auto 1fr;gap:8px;margin-bottom:8px}
+  .bottling-header>div{text-align:right}
+  .bottling-header .panel-kicker{display:none}
+  .bottling-header h2{font-size:1.12rem}
+  .bottling-header p{font-size:.69rem}
+  .bottling-header #canonical-package-button{grid-column:1/-1;justify-self:end;min-height:34px;padding:6px 11px}
+  .bottling-layout{display:flex;flex-direction:column;gap:8px}
+  .bottling-preview{width:100%;min-height:0;padding:7px 7px 8px;border-radius:14px}
+  .bottling-preview-svg{min-height:215px}
+  .bottling-preview-svg .potion-svg{width:210px;height:215px}
+  .bottling-preview p{font-size:.84rem;margin:0}
+  .bottling-preview-hint{display:none}
+  .bottling-controls{width:100%;padding:9px;border-radius:13px}
+  .bottling-tabs{gap:4px;margin-bottom:6px}
+  .bottling-tabs button{min-height:37px;font-size:.68rem}
+  .bottling-options{min-height:91px;gap:6px;padding-bottom:5px}
+  .bottling-options .choice-card{flex-basis:77px;min-height:78px}
+  .bottling-options .choice-card .mini{height:39px}
+  .bottling-options .choice-card .mini .potion-svg{width:26px;height:38px}
+  .bottling-controls>.brew-button{min-height:43px}
+}
+@media(max-width:375px){.bottling-tabs button{font-size:.62rem;padding:5px 1px}.bottling-header h2{font-size:1.05rem}}
+
+
+/* A3 视觉收尾：装饰卡三列纵向滚动、两枚柜门入口与五列木质药剂柜。 */
+.workbench{grid-template-columns:minmax(260px,.9fr) minmax(330px,1.2fr)}
+.bottling-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;align-items:stretch;gap:8px;min-height:0;height:230px;max-height:min(30dvh,265px);overflow-x:hidden;overflow-y:auto;scroll-snap-type:none;overscroll-behavior-y:contain;padding:4px 4px 9px;scrollbar-width:thin}
+.bottling-options .choice-card{display:flex;flex:none;width:100%;min-width:0;min-height:99px;justify-content:center;padding:7px 3px}
+.bottling-options .choice-card .mini{height:59px;width:100%;min-width:0}
+.bottling-options .choice-card .mini .potion-svg{width:36px;height:54px}
+.bottling-options .choice-card .label{display:block;overflow:hidden;text-overflow:ellipsis;line-height:1.25;max-height:2.5em}
+.cabinet-entrances{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 15px}
+.cabinet-entrance{position:relative;display:flex;align-items:center;gap:11px;min-width:0;min-height:66px;padding:11px 14px;border:1px solid #87704c;border-radius:15px;color:var(--ink);background:linear-gradient(145deg,#344132,#1b2c22 72%,#16241d);box-shadow:inset 0 -5px #131e176b,0 7px 18px #0003;cursor:pointer;text-align:left}
+.cabinet-entrance:hover,.cabinet-entrance:focus-visible,.cabinet-entrance[aria-pressed="true"]{border-color:#ddbd81;background:linear-gradient(145deg,#49523a,#263525 72%,#1c291e)}
+.cabinet-entrance-symbol{display:grid;place-items:center;flex:none;width:38px;height:38px;border:1px solid #9b7b4f;border-radius:9px;background:#2a271b;color:#e7cb8a;font-size:1.3rem}
+.cabinet-entrance-copy{display:grid;gap:3px;min-width:0}.cabinet-entrance-copy strong{font:600 .95rem var(--serif)}.cabinet-entrance-copy small{font-size:.72rem;color:#c1b49a}
+.cabinet-entrance-count{margin-left:auto;flex:none;color:#eed09a;font-size:.77rem;white-space:nowrap}
+.cabinet-room[hidden],.cabinet-detail[hidden],.cabinet-room .cabinet-collection[hidden]{display:none!important}
+body.cabinet-mode .workbench,body.cabinet-mode .packaging-station,body.cabinet-mode .codex-section,body.cabinet-mode .pending-mobile-toggle,body.cabinet-mode #open-codex-button{display:none!important}
+body.cabinet-mode .cabinet-room:not([hidden]){display:block}
+.cabinet-room{width:min(100%,870px);margin:0 auto;padding:19px 18px 22px;overflow:hidden;background:linear-gradient(140deg,#26352a,#141d17)}
+.cabinet-room-header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;margin-bottom:14px}
+.cabinet-room-header>div{text-align:center}.cabinet-room-header h2{font:700 1.45rem var(--serif);margin:3px 0;color:#edddba}
+.cabinet-room-count{font-size:.78rem;color:#d7b77b}
+.cabinet-room .cabinet-collection{display:block;max-height:none;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;overflow:visible}
+.cabinet-room .cabinet-collection:after{display:none}
+.cabinet-room .cabinet-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px 7px;align-content:start;min-height:154px;max-height:min(67dvh,620px);overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;padding:12px 10px 17px;border:8px ridge #614a30;border-radius:10px;scrollbar-color:#826542 #251b12;
+ background:repeating-linear-gradient(to bottom,#121b16 0px,#17241d 82px,#7b5a35 83px,#4c321e 90px,#2c2116 95px,#131c16 102px);
+ box-shadow:inset 0 0 26px #000a,0 16px 35px #0005}
+.cabinet-room .cabinet-item{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-width:0;width:100%;height:94px;padding:4px 1px 6px;border:1px solid transparent;border-radius:7px;background:linear-gradient(180deg,#e7be7520,#0000 70%);color:#f3e3c0;cursor:pointer;touch-action:manipulation}
+.cabinet-room .cabinet-item:hover,.cabinet-room .cabinet-item:focus-visible{background:#d0aa5933;border-color:#e0bd73;outline:0}
+.cabinet-item-bottle{display:grid;place-items:end center;min-width:0;min-height:0;flex:1;width:100%}
+.cabinet-item-bottle .potion-svg{display:block;width:49px;max-width:100%;height:72px;overflow:visible}
+.cabinet-item-name{display:block;width:100%;font-size:.68rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.cabinet-empty{grid-column:1/-1;align-self:center;margin:0;padding:38px 9px;text-align:center;color:#d9c29a;font-size:.82rem}
+.cabinet-detail:not([hidden]){position:fixed;inset:0;z-index:92;display:grid;place-items:center;padding:13px;background:#080c09cf;overflow-y:auto}
+body.cabinet-detail-open{overflow:hidden}
+.cabinet-detail-card{position:relative;display:grid;grid-template-columns:minmax(120px,.8fr) minmax(0,1.2fr);gap:16px;align-items:center;width:min(640px,100%);max-height:92dvh;overflow:auto;padding:28px 19px 19px;border-color:#b79964;background:linear-gradient(145deg,#283a2a,#15211b)}
+.cabinet-detail-bottle{display:grid;place-items:center;min-height:200px}
+.cabinet-detail-bottle .potion-svg{width:160px;max-width:100%;height:230px;overflow:visible}
+.cabinet-detail-copy{min-width:0}.cabinet-detail-copy h2{font:700 1.25rem var(--serif);margin:2px 0 10px;padding-right:24px}
+.cabinet-detail-copy>p{font-size:.8rem;line-height:1.5;color:#d2c4a7;overflow-wrap:anywhere}
+.cabinet-detail-copy .effect-list dd{font-size:.76rem;overflow-wrap:anywhere}
+.cabinet-detail-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.cabinet-detail-actions .brew-button{margin:0;width:auto;min-height:43px}
+.cabinet-detail-actions .ghost-button{justify-self:auto;min-height:43px}
+@media(max-width:720px){
+ .cabinet-entrances{gap:7px;margin-bottom:10px}
+ .cabinet-entrance{gap:7px;min-height:57px;padding:8px 9px;border-radius:12px}
+ .cabinet-entrance-symbol{width:31px;height:33px;font-size:1.05rem}
+ .cabinet-entrance-copy strong{font-size:.77rem}
+ .cabinet-entrance-copy small{font-size:.61rem}
+ .cabinet-entrance-count{font-size:.67rem}
+ .bottling-options{height:214px;max-height:min(27dvh,246px);gap:6px;padding:3px 3px 8px}
+ .bottling-options .choice-card{min-height:93px;padding:5px 2px}
+ .bottling-options .choice-card .mini{height:51px}
+ .bottling-options .choice-card .mini .potion-svg{width:34px;height:50px}
+ .cabinet-room{padding:13px 8px 14px}
+ .cabinet-room-header{gap:5px}
+ .cabinet-room-header .panel-kicker{display:none}
+ .cabinet-room-header h2{font-size:1.08rem}
+ .cabinet-room-header .ghost-button{font-size:.72rem;padding:8px}
+ .cabinet-room-count{font-size:.67rem}
+ .cabinet-room .cabinet-grid{gap:6px 2px;padding:10px 4px 12px;border-width:6px;max-height:70dvh}
+ .cabinet-room .cabinet-item{height:94px;padding:4px 0 6px}
+ .cabinet-item-bottle .potion-svg{width:43px;height:70px}
+ .cabinet-item-name{font-size:.61rem}
+ .cabinet-detail-card{grid-template-columns:1fr;gap:3px;padding:44px 15px 16px}
+ .cabinet-detail-bottle{min-height:115px}
+ .cabinet-detail-bottle .potion-svg{height:153px;width:110px}
+ .cabinet-detail-copy h2{text-align:center;font-size:1.1rem}
+ .cabinet-detail-copy>p{margin:6px 0;font-size:.76rem}
+ .cabinet-detail-actions>*{flex:1}
+}
+@media(max-width:375px){
+ .cabinet-entrance-symbol{display:none}
+ .cabinet-entrance{padding:8px 7px;gap:5px}
+ .cabinet-entrance-copy strong{font-size:.73rem}
+ .cabinet-entrance-count{font-size:.64rem}
+ .cabinet-room .cabinet-grid{gap:5px 1px;padding-left:3px;padding-right:3px}
+ .cabinet-item-bottle .potion-svg{width:39px;height:68px}
+ .cabinet-item-name{font-size:.56rem}
+}
+
+
+/* A3 验收调整：材料和装饰全部自然展开，由页面滚动，不再出现套娃式内滚动。 */
+.ingredient-cabinet .ingredient-shelf{height:auto;max-height:none;overflow:visible;overscroll-behavior:auto}
+.bottling-controls .bottling-options{height:auto;max-height:none;min-height:0;overflow:visible;overflow-x:visible;overflow-y:visible;overscroll-behavior:auto;scroll-snap-type:none;align-content:start}
+.bottling-tag-dialog[hidden]{display:none!important}
+.bottling-tag-dialog:not([hidden]){position:fixed;inset:0;z-index:105;display:grid;place-items:center;overflow-y:auto;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#050906df;overscroll-behavior:contain}
+body.tag-dialog-open{overflow:hidden}
+.bottling-tag-dialog-card{position:relative;width:min(440px,100%);max-height:min(92dvh,800px);overflow-y:auto;padding:20px;border:1px solid #b59a66;background:radial-gradient(circle at 50% 0,#344436 0,#1a2b21 62%,#142017 100%);box-shadow:0 20px 80px #000c,inset 0 -9px #402d1c73}
+.bottling-tag-dialog-heading{text-align:center;padding:3px 32px 0}
+.bottling-tag-dialog-heading h2{margin:4px 0 5px;font:700 1.24rem var(--serif);color:#f0dfb7}
+.bottling-tag-dialog-heading p{margin:0;color:#c5b79d;font-size:.76rem;line-height:1.5}
+.bottling-tag-dialog-preview{display:grid;place-items:center;min-height:224px;margin:9px 0;padding:6px;border:1px solid #74664a;border-radius:14px;background:radial-gradient(ellipse at 50% 49%,#4a65476e,transparent 65%),#101d16;box-shadow:inset 0 -8px #3a271a}
+.bottling-tag-dialog-preview .potion-svg{display:block;width:168px;height:216px;max-width:100%;overflow:visible}
+.bottling-tag-dialog-card form{display:grid;gap:9px}
+.bottling-tag-dialog-card form>label{display:grid;gap:5px;font-size:.78rem;color:#e4d3ab}
+.bottling-tag-dialog-card select,.bottling-tag-dialog-card input{width:100%;min-width:0;min-height:42px;padding:9px 10px;border:1px solid #85734e;border-radius:9px;background:#0b1712;color:#f3e7cb;font:inherit}
+.bottling-tag-dialog-card input:focus-visible,.bottling-tag-dialog-card select:focus-visible{outline:2px solid #e5bd77;outline-offset:1px}
+.bottling-tag-dialog-card .bottling-tag-warning{min-height:26px;line-height:1.45;margin:0;color:#edcaa0;font-size:.76rem;overflow-wrap:anywhere}
+.bottling-tag-dialog-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:7px;margin-top:1px}
+.bottling-tag-dialog-actions .ghost-button{min-height:40px;padding:8px 12px;margin:0}
+.bottling-tag-dialog-actions .brew-button{min-height:42px;min-width:120px;width:auto;margin:0;padding:8px 14px}
+.bottling-tag-dialog-actions .brew-button:disabled{opacity:.48;cursor:not-allowed}
+.bottling-tag-dialog-actions #bottling-tag-remove{margin-right:auto;border-color:#965f56;color:#e2b4ad}
+@media(max-width:720px){
+ .bottling-tag-dialog-card{padding:14px 12px}
+ .bottling-tag-dialog-preview{min-height:197px;margin:7px 0}
+ .bottling-tag-dialog-preview .potion-svg{width:156px;height:191px}
+ .bottling-tag-dialog-heading h2{font-size:1.12rem}
+ .bottling-tag-dialog-actions .ghost-button{font-size:.73rem}
+}
+
+
+/* 这轮验收：六个平级分类（挂签单独一格），待装瓶属性卡左删右装。 */
+.bottling-controls .bottling-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+.cabinet-detail-copy .cabinet-detail-actions{display:flex;align-items:stretch;justify-content:space-between;gap:9px}
+.cabinet-detail-copy .cabinet-detail-actions>.ghost-button,
+.cabinet-detail-copy .cabinet-detail-actions>.brew-button{flex:1 1 0;min-width:0;width:auto;padding:9px 7px}
+.cabinet-detail-copy .cabinet-detail-actions>[hidden]{display:none!important}
+.cabinet-detail-copy .cabinet-delete{border-color:#a46863;color:#f1b0aa;background:#472922}
+.cabinet-detail-copy .cabinet-delete:hover,.cabinet-detail-copy .cabinet-delete:focus-visible{border-color:#f2b7a8;background:#5b302d}
+.cabinet-detail-copy .cabinet-detail-error{margin:10px 0;color:#f0b0a3;font-size:.78rem;line-height:1.45}
+.cabinet-detail-copy .cabinet-detail-error[hidden],
+.cabinet-detail-copy .cabinet-delete-confirm[hidden]{display:none!important}
+.cabinet-delete-confirm{margin:10px 0 0;padding:10px;border:1px solid #a26b59;border-radius:10px;background:#3c2b23}
+.cabinet-delete-confirm p{margin:0;font-size:.8rem;line-height:1.55;color:#f1d0bc}
+.cabinet-delete-confirm .cabinet-detail-actions{margin-top:9px}
+@media(max-width:720px){
+ .bottling-controls .bottling-tabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+ .bottling-controls .bottling-tabs button{min-width:0;padding:6px 1px;font-size:.63rem;white-space:nowrap}
+ .cabinet-detail-copy .cabinet-detail-actions>.ghost-button,
+ .cabinet-detail-copy .cabinet-detail-actions>.brew-button{font-size:.74rem;min-height:43px}
+}
+@media(max-width:375px){
+ .bottling-controls .bottling-tabs button{font-size:.6rem;letter-spacing:-.02em}
+}
+
+
+/* A4 本地收藏交付：药剂档案、返回按钮与手机安全区。 */
+.workshop-header .back-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ min-height:44px;min-width:44px;max-width:100%;padding:9px 14px;border:1px solid #687961;border-radius:12px;
+ background:linear-gradient(160deg,#2d4033,#1b2c22);box-shadow:inset 0 1px #ffffff16,0 4px 12px #0004;
+ color:#e6d5af;font:600 .82rem var(--serif);text-decoration:none;white-space:nowrap;touch-action:manipulation}
+.workshop-header .back-link:hover,.workshop-header .back-link:focus-visible{
+ border-color:#ddbc80;background:linear-gradient(160deg,#41523b,#29382a);color:#ffebbb;outline:2px solid #d3ad69;outline-offset:2px}
+.cabinet-appearance{min-width:0;margin:12px 0;padding:12px;border:1px solid #86724d80;border-radius:12px;background:#0e1a15a8}
+.cabinet-appearance h3{margin:0 0 9px;font:600 .94rem var(--serif);color:#e4c88d}
+.cabinet-appearance-fields{display:grid;gap:6px;margin:0}
+.cabinet-appearance-fields>div{display:grid;grid-template-columns:minmax(66px,82px) minmax(0,1fr);gap:8px;align-items:baseline;
+ border-bottom:1px solid #8c80612c;padding-bottom:6px}
+.cabinet-appearance-fields>div:last-child{border-bottom:0;padding-bottom:0}
+.cabinet-appearance-fields dt{font-size:.73rem;color:#b5a989}
+.cabinet-appearance-fields dd{min-width:0;margin:0;font-size:.76rem;line-height:1.5;color:#eee1bf;overflow-wrap:anywhere;white-space:pre-wrap}
+.cabinet-detail:not([hidden]){padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right))
+ max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:hidden}
+.cabinet-detail-card{width:min(640px,100%);max-width:100%;max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;align-content:start}
+.cabinet-detail-card>#close-cabinet-detail{position:sticky;top:0;grid-column:1/-1;justify-self:end;align-self:start;
+ width:44px;height:44px;min-width:44px;min-height:44px;margin:0 0 -44px;z-index:6;
+ background:#283b2e;color:#f3e6cf;border:1px solid #c8aa72;box-shadow:0 2px 9px #0008}
+.cabinet-detail-card>#close-cabinet-detail:focus-visible{outline:2px solid #f2d49a;outline-offset:2px}
+.cabinet-detail-copy{min-width:0;overflow-wrap:anywhere}
+.cabinet-detail-card .cabinet-detail-actions>.ghost-button,
+.cabinet-detail-card .cabinet-detail-actions>.brew-button{min-height:44px;touch-action:manipulation}
+.cabinet-room .cabinet-item{min-height:94px;touch-action:manipulation}
+@media(max-width:720px){
+ .workshop-header .back-link{min-height:44px;font-size:.75rem;padding:9px 11px}
+ .cabinet-detail-card{padding:12px 13px 14px;gap:4px}
+ .cabinet-detail-bottle{min-height:104px}
+ .cabinet-detail-bottle .potion-svg{height:140px;width:105px}
+ .cabinet-detail-copy h2{padding-right:0}
+ .cabinet-appearance{margin:9px 0;padding:9px}
+ .cabinet-appearance-fields>div{grid-template-columns:72px minmax(0,1fr);gap:6px}
+}
+
+/* 经常点击的分类与导航保持可触控面积；环锅小图标另按固定槽位布置。 */
+.ingredient-cabinet .category-tab,.bottling-controls .bottling-tabs button,
+.cabinet-room-header .ghost-button.small,#back-to-brewing,
+.cabinet-detail-card .cabinet-detail-actions>.ghost-button,
+.cabinet-detail-card .cabinet-detail-actions>.brew-button{min-height:44px}
+.cabinet-detail-card .cabinet-detail-copy{padding-bottom:max(4px,env(safe-area-inset-bottom))}
+@media(max-width:390px){
+ .cabinet-appearance-fields>div{grid-template-columns:68px minmax(0,1fr)}
+ .cabinet-detail-card{gap:4px}
+}
+
+/* A5 药瓶跨设备同步：角标与三种冲突保留选择，不干扰原有炼制布局。 */
+.alchemy-sync-badge{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:108px;
+ gap:6px;max-width:100%;margin:2px 0 12px;padding:9px 12px;border:1px solid #6b7d62;border-radius:12px;
+ background:linear-gradient(155deg,#20372c,#15261d);box-shadow:0 3px 12px #0005;color:#e8d6a7;
+ font:600 .77rem var(--serif);cursor:pointer;touch-action:manipulation}
+.alchemy-sync-badge[data-sync-state="pending"]{border-color:#c3a365;color:#f3d69a}
+.alchemy-sync-badge[data-sync-state="conflict"]{border-color:#dc997c;background:#513327;color:#ffe0be}
+.alchemy-sync-badge[data-sync-state="blocked"]{border-color:#ba786e}
+.alchemy-sync-badge:focus-visible{outline:2px solid #efcf8d;outline-offset:2px}
+.alchemy-sync-dialog[hidden]{display:none!important}
+.alchemy-sync-dialog:not([hidden]){position:fixed;inset:0;z-index:111;display:grid;place-items:center;
+ overflow-y:auto;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right))
+ max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#060e09dd}
+.alchemy-sync-panel{width:min(550px,100%);max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ overflow-y:auto;overflow-x:hidden;padding:17px;border:1px solid #bba16a;border-radius:16px;
+ background:radial-gradient(circle at 35% 0,#304435,#12211a 75%);
+ box-shadow:0 14px 50px #000b;color:#efe1c2;overscroll-behavior:contain}
+.alchemy-sync-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.alchemy-sync-head h2{margin:0;font:700 1.22rem var(--serif)}
+.alchemy-sync-head button,.alchemy-sync-conflict-actions button{min-width:44px;min-height:44px;cursor:pointer;touch-action:manipulation}
+.alchemy-sync-head button{border:1px solid #947c56;border-radius:9px;color:#ffe6b1;background:#1d3025;font-size:1.2rem}
+.alchemy-sync-notice{margin:9px 0;padding:8px 10px;border-left:3px solid #b69b66;color:#e0cca8;font-size:.78rem;line-height:1.6}
+.alchemy-sync-entries{display:grid;gap:10px}
+.sync-conflict-card{padding:12px;border:1px solid #a67e58;border-radius:12px;background:#2c3023}
+.sync-conflict-card strong{font:700 .99rem var(--serif);color:#f1d19a}
+.sync-conflict-card p{margin:7px 0;font-size:.78rem;line-height:1.6;overflow-wrap:anywhere}
+.sync-conflict-versions{color:#c9bea0}
+.sync-conflict-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.sync-conflict-actions button,.alchemy-sync-retry{border:1px solid #9d855a;border-radius:10px;background:#253a2a;
+ color:#efddb6;padding:9px 7px;font-size:.71rem;line-height:1.45;cursor:pointer;touch-action:manipulation}
+.sync-conflict-actions button:disabled{opacity:.4;cursor:not-allowed}
+.sync-conflict-actions button:focus-visible,.alchemy-sync-retry:focus-visible{outline:2px solid #e8c58b;outline-offset:2px}
+.alchemy-sync-retry{min-height:44px;margin-top:11px;font-size:.79rem}
+.sync-empty{font-size:.8rem;color:#b7b79f}
+@media(max-width:375px){.sync-conflict-actions{grid-template-columns:1fr}.alchemy-sync-panel{padding:12px}}
+@media(prefers-reduced-motion:reduce){.alchemy-sync-dialog *{animation:none!important;transition:none!important}}

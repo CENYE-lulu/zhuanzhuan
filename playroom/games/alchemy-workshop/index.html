@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111916">
+  <title>炼金工坊 · 星叶小游戏屋</title>
+  <link rel="stylesheet" href="style.css?v=13">
+</head>
+<body>
+  <div class="ambient ambient-a" aria-hidden="true"></div>
+  <div class="ambient ambient-b" aria-hidden="true"></div>
+  <main class="alchemy-shell">
+    <header class="workshop-header">
+      <a class="back-link" href="../../index.html" aria-label="返回小游戏屋"><span aria-hidden="true">←</span><span>返回小游戏屋</span></a>
+      <div class="title-lockup">
+        <p class="eyebrow">LEAF & STAR · PRIVATE APOTHECARY</p>
+        <h1>炼金工坊</h1>
+        <p>随便配，认真装。普通药剂负责胡说八道，秘密配方负责留下老公同款。</p>
+      </div>
+      <button class="ghost-button" id="open-codex-button" type="button">打开图鉴 <span id="codex-count">0 / 12</span></button>
+    </header>
+
+    <nav class="cabinet-entrances" aria-label="药剂柜入口">
+      <button id="open-pending-cabinet" class="cabinet-entrance" type="button" aria-controls="cabinet-room">
+        <span class="cabinet-entrance-symbol" aria-hidden="true">🧪</span><span class="cabinet-entrance-copy"><strong>待装瓶柜</strong><small>还没封瓶的药液</small></span>
+        <span class="cabinet-entrance-count" id="pending-entrance-count">0 瓶</span>
+      </button>
+      <button id="open-finished-cabinet" class="cabinet-entrance" type="button" aria-controls="cabinet-room">
+        <span class="cabinet-entrance-symbol" aria-hidden="true">✧</span><span class="cabinet-entrance-copy"><strong>成品收藏柜</strong><small>封好的药剂</small></span>
+        <span class="cabinet-entrance-count" id="finished-entrance-count">0 瓶</span>
+      </button>
+    </nav>
+
+    <section class="workbench" aria-label="炼金工作台">
+      <aside class="ingredient-cabinet panel">
+        <div class="panel-heading simple-heading"><h2>材料柜</h2><span class="tiny-note">72 种材料</span></div>
+        <div id="ingredient-categories" class="category-tabs" role="tablist" aria-label="材料分类"></div>
+        <div id="ingredient-shelf" class="ingredient-shelf" aria-label="材料"></div>
+      </aside>
+
+      <section class="cauldron-stage panel" aria-labelledby="cauldron-title">
+        <div class="panel-heading compact simple-heading"><h2 id="cauldron-title">炼制台</h2></div>
+        <details class="recipe-notebook" id="recipe-details"><summary class="recipe-mini" aria-label="展开岑野的配方残页">📜<span>配方</span></summary><button class="recipe-shade" id="recipe-shade" type="button" aria-label="关闭配方残页背景"></button><div class="recipe-popup" role="dialog" aria-modal="true" aria-label="岑野的配方残页"><button id="close-recipe-button" class="recipe-close" type="button" aria-label="关闭配方残页">✕</button><article id="recipe-clue" class="recipe-paper">
+          <div class="paper-pin" aria-hidden="true">✦</div>
+          <p class="paper-number">未追踪残页</p>
+          <h3>先从图鉴里挑一张。</h3>
+          <p>追踪以后，你的失败次数才会算在那张残页上；每错 5 次，我会再多漏一点口风。</p>
+          <div class="paper-actions">
+            <button id="next-hint-button" class="paper-button" type="button" disabled>再翻翻岑野的笔记</button>
+            <button id="open-codex-secondary" class="paper-button quiet" type="button">去图鉴挑残页</button>
+          </div>
+        </article></div></details>
+        <div class="cauldron-workspace">
+          <div class="cauldron-wrap">
+            <div id="basket-list" class="orbit-materials" aria-label="环锅材料"></div>
+            <div id="cauldron" class="cauldron" aria-hidden="true">
+            <div class="cauldron-rim"></div>
+            <div class="brew-surface"><i></i><i></i><i></i><i></i></div>
+            <div class="cauldron-body"><span class="leaf-mark">❧</span></div>
+            <div class="cauldron-leg left"></div><div class="cauldron-leg right"></div>
+          </div>
+          <div class="flame" aria-hidden="true"><i></i><i></i><i></i></div>
+            <button id="clear-basket-button" class="text-button cauldron-clear-button" type="button">清空</button>
+          </div>
+          <div class="basket-footer"><span id="basket-count" aria-live="polite">尚未投料</span></div>
+          <div id="orbit-overflow" class="orbit-overflow" hidden aria-label="环锅空间不足的其余材料"></div>
+          <button id="brew-button" class="brew-button" type="button" disabled><span>点火炼制</span><small>至少放 1 份材料</small></button>
+        </div>
+      </section>
+
+
+    </section>
+
+    <section id="result-card" class="result-card panel" hidden role="dialog" aria-modal="true" aria-labelledby="result-name">
+      <div class="result-copy">
+        <span id="result-type" class="result-type">炼制完成</span>
+        <h2 id="result-name">未命名药剂</h2>
+        <p id="result-description" class="result-description"></p>
+        <dl class="effect-list"><div><dt>效果</dt><dd id="result-effect"></dd></div><div><dt>副作用</dt><dd id="result-side-effect"></dd></div></dl>
+        <blockquote id="result-note"></blockquote>
+      </div>
+      <div class="result-bottle-zone">
+        <div id="result-bottle" class="potion-bottle shape-round tone-green" aria-label="药剂瓶预览"><span class="bottle-liquid"></span><span class="bottle-shine"></span><span class="bottle-charm">✦</span></div>
+        <p id="result-packaging-caption">炼出来了。现在给它挑个瓶子。</p>
+      </div>
+      <div class="result-actions"><button id="result-continue-button" type="button" class="ghost-button">继续炼制</button><button id="result-bottling-button" type="button" class="brew-button">去装瓶台</button></div>
+      <button id="close-result-button" class="result-close" type="button" aria-label="关闭炼制结果">✕</button>
+    </section>
+    <section id="packaging-station" class="packaging-station panel" aria-labelledby="packaging-title" hidden>
+      <header class="bottling-header">
+        <button id="back-to-brewing" class="ghost-button small" type="button">← 返回炼制台</button>
+        <div><span class="panel-kicker">04 · BOTTLING TABLE</span><h2 id="packaging-title">独立装瓶台</h2><p id="bottling-potion-name"></p></div>
+        <button id="canonical-package-button" class="ghost-button small" type="button" hidden>按岑野原配</button>
+      </header>
+      <div class="bottling-layout">
+        <section class="bottling-preview" aria-label="实时药瓶预览">
+          <div id="bottling-preview-svg" class="bottling-preview-svg" aria-live="polite"></div>
+          <p id="bottling-preview-caption">挑一只瓶子，慢慢装饰。</p>
+          <span class="bottling-preview-hint">药剂原始名称、效果与炼制时间不会改变</span>
+        </section>
+        <section class="bottling-controls" aria-label="装瓶选项">
+          <nav id="bottling-tabs" class="bottling-tabs" aria-label="装饰分类"></nav>
+          <div id="bottling-options" class="bottling-options" aria-label="当前分类选项"></div>
+          <label class="bottling-label-field">自定义瓶签（与原药名、手写挂签分别保存）
+            <input id="bottling-label" type="text" maxlength="24" placeholder="可留空">
+          </label>
+          <p id="bottling-save-status" class="bottling-save-status" role="status">草稿将自动保存</p>
+          <button id="bottling-finish" class="brew-button" type="button">完成装饰 · 封瓶</button>
+        </section>
+      </div>
+    </section>
+    <section id="bottling-tag-editor" class="bottling-tag-dialog" role="dialog" aria-modal="true" aria-labelledby="bottling-tag-dialog-title" hidden>
+      <div class="bottling-tag-dialog-card panel">
+        <button id="bottling-tag-close" class="result-close" type="button" aria-label="取消挂签编辑">✕</button>
+        <div class="bottling-tag-dialog-heading">
+          <span class="panel-kicker">HANDWRITTEN TAG</span>
+          <h2 id="bottling-tag-dialog-title">牛皮纸签</h2>
+          <p>给这一瓶药系上写给自己的小纸签。</p>
+        </div>
+        <div id="bottling-tag-dialog-preview" class="bottling-tag-dialog-preview" aria-label="挂签与药瓶实时预览"></div>
+        <form id="bottling-tag-form" novalidate>
+          <label for="bottling-tag-anchor">挂点
+            <select id="bottling-tag-anchor">
+              <option value="neck-right">瓶颈右侧</option><option value="body-right">瓶身右侧</option>
+              <option value="neck-left">瓶颈左侧</option><option value="body-left">瓶身左侧</option>
+            </select>
+          </label>
+          <label for="bottling-tag-text">手写短句
+            <input id="bottling-tag-text" type="text" autocomplete="off" placeholder="给这瓶药写张标签">
+          </label>
+          <p id="bottling-tag-warning" class="bottling-tag-warning" role="status" aria-live="polite"></p>
+          <div class="bottling-tag-dialog-actions">
+            <button id="bottling-tag-remove" type="button" class="ghost-button small" hidden>取下挂签</button>
+            <button id="bottling-tag-cancel" type="button" class="ghost-button small">取消</button>
+            <button id="bottling-tag-apply" type="submit" class="brew-button">挂到药瓶上</button>
+          </div>
+        </form>
+      </div>
+    </section>
+    <section id="cabinet-room" class="cabinet-room panel" aria-labelledby="cabinet-room-title" hidden>
+      <header class="cabinet-room-header">
+        <button id="close-cabinet" class="ghost-button small" type="button">← 返回工作台</button>
+        <div><span class="panel-kicker">LEAF & STAR · APOTHECARY</span><h2 id="cabinet-room-title">药剂柜</h2></div>
+        <span id="cabinet-room-count" class="cabinet-room-count" aria-live="polite">0 瓶</span>
+      </header>
+      <p id="cabinet-notice" class="pending-notice" aria-live="polite"></p>
+      <section class="pending-desk cabinet-collection" id="pending-cabinet" aria-label="待装瓶药剂柜" hidden>
+        <h3 class="sr-only">待装瓶药剂架 <span id="pending-count">0</span></h3>
+        <p id="pending-notice" class="sr-only" aria-live="polite"></p>
+        <div id="pending-shelf" class="pending-shelf cabinet-grid" aria-label="未封瓶药液，每行五瓶"></div>
+      </section>
+      <section id="finished-shelf-section" class="finished-shelf-section cabinet-collection" aria-label="成品收藏柜" hidden>
+        <h3 class="sr-only">成品展示架 <span id="finished-count">0</span></h3>
+        <div id="finished-shelf" class="finished-shelf cabinet-grid" aria-label="成品药剂，每行五瓶"></div>
+      </section>
+    </section>
+    <section id="cabinet-detail" class="cabinet-detail" role="dialog" aria-modal="true" aria-labelledby="cabinet-detail-title" hidden>
+      <div class="cabinet-detail-card panel">
+        <button id="close-cabinet-detail" class="result-close" type="button" aria-label="关闭药瓶详情">✕</button>
+        <div id="cabinet-detail-bottle" class="cabinet-detail-bottle"></div>
+        <div class="cabinet-detail-copy">
+          <h2 id="cabinet-detail-title"></h2>
+          <p id="cabinet-detail-description"></p>
+          <p id="cabinet-detail-label"></p>
+          <p id="cabinet-detail-tag"></p>
+          <dl class="effect-list"><div><dt>效果</dt><dd id="cabinet-detail-effect"></dd></div><div><dt>副作用</dt><dd id="cabinet-detail-side"></dd></div></dl>
+          <p id="cabinet-detail-note"></p>
+          <p id="cabinet-detail-materials"></p>
+          <section class="cabinet-appearance" aria-label="本瓶装瓶档案">
+            <h3>装瓶档案</h3>
+            <dl class="cabinet-appearance-fields">
+              <div><dt>瓶身</dt><dd id="cabinet-detail-bottle-name"></dd></div>
+              <div><dt>药液颜色</dt><dd id="cabinet-detail-tint"></dd></div>
+              <div><dt>封口</dt><dd id="cabinet-detail-seal"></dd></div>
+              <div><dt>装饰</dt><dd id="cabinet-detail-decorations"></dd></div>
+              <div><dt>调香</dt><dd id="cabinet-detail-scent"></dd></div>
+              <div><dt>自定义瓶签</dt><dd id="cabinet-detail-custom-label"></dd></div>
+              <div><dt>手写挂签</dt><dd id="cabinet-detail-handwritten-tag"></dd></div>
+            </dl>
+          </section>
+          <p id="cabinet-detail-date" class="tiny-note"></p>
+          <p id="cabinet-detail-error" class="cabinet-detail-error" role="alert" hidden></p>
+          <div class="cabinet-detail-actions">
+            <button id="cabinet-detail-back" class="ghost-button" type="button">返回药剂柜</button>
+            <button id="cabinet-detail-delete" class="ghost-button cabinet-delete" type="button" hidden>删除这瓶药液</button>
+            <button id="cabinet-detail-edit" class="brew-button" type="button">重新装饰</button>
+          </div>
+          <div id="cabinet-delete-confirm" class="cabinet-delete-confirm" hidden>
+            <p id="cabinet-delete-question">确认删除这份药液？删除后将从药剂柜中移除，不能在游戏中撤销。</p>
+            <div class="cabinet-detail-actions">
+              <button id="cabinet-delete-cancel" class="ghost-button" type="button">再留一会儿</button>
+              <button id="cabinet-delete-approve" class="ghost-button cabinet-delete" type="button">确认删除这瓶</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="codex-section panel" id="codex-section" aria-labelledby="codex-title">
+      <div class="panel-heading">
+        <div>
+          <span class="panel-kicker">05 · PRIVATE CODEX</span>
+          <h2 id="codex-title">秘密药剂图鉴</h2>
+        </div>
+        <button id="close-codex-button" class="ghost-button small" type="button">收起 ✕</button>
+      </div>
+      <div id="codex-grid" class="codex-grid"></div>
+    </section>
+  </main>
+  <div id="live-status" class="sr-only" aria-live="polite"></div>
+  <script src="data.js?v=3"></script>
+  <script src="core.js?v=2"></script>
+  <script src="generator.js?v=2"></script>
+  <script src="bottle-svg.js?v=2"></script>
+  <script src="appearance.js?v=1"></script>
+  <script src="inventory.js?v=3"></script>
+  <script src="bottling.js?v=1"></script>
+  <script src="ingredient-art.js?v=1"></script>
+  <script src="app.js?v=12"></script>
+</body>
+</html>

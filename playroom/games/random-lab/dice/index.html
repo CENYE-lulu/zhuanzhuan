@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171428">
+<title>扔骰子｜随机工坊</title>
+<style>
+:root{--bg:#171428;--panel:#211c38;--berry:#8b5fbf;--berry2:#6f4aa0;--ice:#a8d8ff;--text:#f7f1ff;--muted:#b9b3cb;--line:rgba(168,216,255,.24);--serif:"Noto Serif SC",ui-serif,"Songti SC",serif}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{min-height:100vh;padding:18px;color:var(--text);font-family:var(--serif);
+  background:radial-gradient(circle at 20% 10%,rgba(139,95,191,.26),transparent 32%),radial-gradient(circle at 82% 84%,rgba(168,216,255,.16),transparent 32%),var(--bg)}
+.app{width:min(900px,100%);margin:0 auto}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;min-height:42px}
+.back-links{display:flex;align-items:center;gap:6px;min-width:0}
+.nav a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 10px;
+  border:1px solid var(--line);border-radius:999px;background:#28213d;color:#e5dafc;
+  text-decoration:none;font-size:12px;font-weight:700;white-space:nowrap}
+.nav a:hover{border-color:var(--ice)}
+.nav .xy-journal-btn{position:static;inset:auto;min-height:42px;border-radius:999px;
+  padding:8px 10px;box-shadow:none;font:700 12px var(--serif);white-space:nowrap}
+.hero{text-align:center;padding:6px 0 4px}
+.hero h1{font-size:clamp(30px,7vw,48px);margin:0;letter-spacing:.06em}
+.panel{margin-top:8px;background:rgba(33,28,56,.94);border:1px solid rgba(168,216,255,.2);border-radius:22px;padding:14px;box-shadow:0 26px 70px rgba(0,0,0,.3)}
+
+.preset{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
+.preset button{min-width:56px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(135deg,#3a2f57,#2a3f5c);color:#e8e3f5;font:inherit;font-weight:800;cursor:pointer;transition:.15s ease}
+.preset button:hover{transform:translateY(-1px)}
+.preset button.active{background:linear-gradient(135deg,#8053ad,#526f9c);box-shadow:0 0 0 2px rgba(168,216,255,.4) inset;color:#fff}
+
+/* A compact stage only plays the animation; finished rolls live in the modal. */
+.table{min-height:clamp(148px,25dvh,210px);border-radius:20px;border:1px solid var(--line);
+  display:grid;place-items:center;padding:12px;text-align:center;
+  background:radial-gradient(circle at 50% 10%,rgba(168,216,255,.1),transparent 65%)}
+.stage-die{display:grid;place-items:center;width:92px;height:92px;border-radius:23px;
+  color:#2a1d43;background:linear-gradient(145deg,#eee0ff,#a8d8ff);
+  box-shadow:0 14px 26px #0005;font-size:39px;font-weight:900}
+.rolling{animation:diceRoll .9s ease-in-out infinite}
+@keyframes diceRoll{0%{transform:translateY(-6px) rotate(-16deg) scale(.92)}
+  50%{transform:translateY(6px) rotate(200deg) scale(1.06)}
+  100%{transform:translateY(-6px) rotate(360deg) scale(.92)}}
+.dice-result-overlay{position:fixed;inset:0;z-index:3002;display:grid;place-items:center;
+  padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 14px);
+  background:rgba(11,7,23,.85);backdrop-filter:blur(6px)}
+.dice-result-overlay[hidden]{display:none}
+.dice-result-card{width:min(440px,100%);max-height:86dvh;overflow:auto;background:linear-gradient(170deg,#f3eafa,#e4dcf5);
+  color:#34294e;border:1px solid #b5a5d6;border-radius:22px;padding:19px 17px;
+  box-shadow:0 28px 76px #000a;text-align:center}
+.dice-result-head{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:6px;align-items:center}
+.dice-result-head h2{font-size:clamp(21px,6vw,27px);margin:0;white-space:nowrap}
+.dice-result-head span{font-size:24px}
+.dice-result-head button{min-height:42px;border:1px solid #bcb1d5;border-radius:12px;
+  background:#fff9ff;color:#463663;font-size:21px;cursor:pointer}
+.dice-result-meta{font-size:13px;color:#5d5273;margin:5px auto 15px}
+.dice-result-one{font-size:clamp(40px,13vw,70px);font-weight:900;padding:12px;
+  color:#4b3377;overflow-wrap:anywhere}
+.dice-result-one small{display:block;font-size:13px;font-weight:500;color:#66587e}
+.dice-result-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.dice-result-stat{border:1px solid #cec0e3;border-radius:14px;padding:10px 6px;background:#fffaff;
+  font-size:13px}
+.dice-result-stat strong{display:block;font-size:clamp(22px,7vw,32px);overflow-wrap:anywhere}
+.dice-result-done{width:100%;min-height:44px;margin-top:15px;border:1px solid #7660a6;
+  border-radius:12px;background:linear-gradient(135deg,#8053ad,#526f9c);
+  color:#fff;font:800 15px var(--serif);cursor:pointer}
+.error{padding:10px;color:#ffd4df;font-size:12px;line-height:1.5}
+.error:empty{display:none}
+/* controls */
+.controls{display:grid;grid-template-columns:1fr 1fr auto;gap:9px;align-items:end;margin-top:16px}
+.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+.field input{width:100%;padding:11px 12px;border-radius:13px;border:1px solid var(--line);background:#12101f;color:#fff;font:inherit;outline:none}
+.field input:focus{border-color:rgba(168,216,255,.6)}
+#roll{padding:13px 20px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(135deg,#8053ad,#526f9c);color:#fff;font:inherit;font-weight:800;letter-spacing:.06em;cursor:pointer;transition:.15s ease}
+#roll:hover{filter:brightness(1.08);transform:translateY(-1px)}
+#roll:disabled{opacity:.65;cursor:wait;transform:none}
+
+@media(max-width:700px){
+  body{padding:10px 12px 16px}.panel{padding:12px;border-radius:18px}
+  .hero h1{font-size:clamp(24px,6vw,32px)}.preset{gap:5px;margin-bottom:10px}
+  .preset button{min-width:0;flex:1 1 12%;padding:8px 5px;font-size:12px}
+  .table{min-height:clamp(135px,24dvh,194px)}
+  .controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+  .field label{margin-bottom:4px}.field input{min-height:42px;padding:9px}
+  #roll{grid-column:1/-1;min-height:44px;padding:10px}
+  .nav a,.nav .xy-journal-btn{padding:8px 7px;font-size:11px}
+}
+@media(max-width:350px){.nav a,.nav .xy-journal-btn{padding:7px 5px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.rolling{animation:none!important}*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+  <nav class="nav topbar" aria-label="游戏导航"><div class="back-links">
+    <a href="../" aria-label="返回随机工坊">← 工坊</a><a href="../../../" aria-label="返回游戏屋">⌂ 游戏屋</a>
+  </div></nav>
+  <header class="hero"><h1>扔骰子 🎲</h1></header>
+  <section class="panel">
+    <div class="preset" id="preset">
+      <button data-sides="4">d4</button><button data-sides="6" class="active">d6</button><button data-sides="8">d8</button>
+      <button data-sides="10">d10</button><button data-sides="12">d12</button><button data-sides="20">d20</button><button data-sides="100">d100</button>
+    </div>
+    <div id="output" class="table"><div class="stage-die" aria-hidden="true">🎲</div></div>
+    <div class="controls">
+      <div class="field"><label>骰子面数</label><input id="sides" type="number" min="2" max="1000000" step="1" value="6"></div>
+      <div class="field"><label>扔几颗</label><input id="count" type="number" min="1" max="100" step="1" value="1"></div>
+      <button id="roll">滚出去 ✦</button>
+    </div>
+    <p id="diceNotice" class="error" role="status" aria-live="polite"></p>
+  </section>
+</main>
+<div id="diceResultOverlay" class="dice-result-overlay" hidden>
+  <section class="dice-result-card" role="dialog" aria-modal="true" aria-labelledby="diceResultTitle">
+    <header class="dice-result-head"><span aria-hidden="true">🎲</span><h2 id="diceResultTitle">本次结果</h2>
+      <button id="diceResultClose" type="button" aria-label="关闭结果">×</button></header>
+    <div id="diceResultBody"></div><button id="diceResultDone" class="dice-result-done" type="button">收起结果</button>
+  </section>
+</div>
+<script src="../shared/random.js?v=2"></script>
+<script>
+function validateSides(value){const n=Number(value);if(!Number.isInteger(n))throw new RangeError('面数必须是整数');if(n<2||n>1000000)throw new RangeError('面数必须在 2 到 1000000 之间');return n}
+function validateDiceCount(value){const n=Number(value);if(!Number.isInteger(n))throw new RangeError('骰子数量必须是整数');if(n<1||n>100)throw new RangeError('骰子数量必须在 1 到 100 之间');return n}
+function rollDice(sides,count){const s=validateSides(sides),c=validateDiceCount(count);const values=Array.from({length:c},()=>1+XingyeRandom.randInt(s));return{values,total:values.reduce((a,b)=>a+b,0),min:Math.min(...values),max:Math.max(...values)}}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+function summarizeDice(result,sides){
+  const n=result.values.length;
+  if(n===1)return `骰子 1 颗 d${sides} → ${result.values[0]}`;
+  return `骰子 ${n} 颗 d${sides} → 总和 ${result.total}；最小 ${result.min}；最大 ${result.max}；平均 ${(result.total/n).toFixed(2)}`;
+}
+function diceResultHtml(result,sides){
+  const n=result.values.length;
+  if(n===1)return `<div class="dice-result-meta">掷出 1 颗 d${sides}</div>
+    <div class="dice-result-one">${result.values[0]}<small>朝上的点数</small></div>`;
+  return `<div class="dice-result-meta">掷出 ${n} 颗 d${sides}</div>
+    <div class="dice-result-stats">
+      <div class="dice-result-stat">总点数<strong>${result.total}</strong></div>
+      <div class="dice-result-stat">平均点数<strong>${(result.total/n).toFixed(2)}</strong></div>
+      <div class="dice-result-stat">最小点数<strong>${result.min}</strong></div>
+      <div class="dice-result-stat">最大点数<strong>${result.max}</strong></div>
+    </div>`;
+}
+if(typeof document!=='undefined'){
+  const sides=document.getElementById('sides'),count=document.getElementById('count'),
+    out=document.getElementById('output'),roll=document.getElementById('roll'),
+    preset=document.getElementById('preset'),notice=document.getElementById('diceNotice'),
+    overlay=document.getElementById('diceResultOverlay'),
+    close=document.getElementById('diceResultClose'),done=document.getElementById('diceResultDone');
+  const closeResult=()=>{overlay.hidden=true;roll.focus();};
+  close.addEventListener('click',closeResult);done.addEventListener('click',closeResult);
+  overlay.addEventListener('click',event=>{if(event.target===overlay)closeResult();});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!overlay.hidden)closeResult();});
+  preset.addEventListener('click',event=>{
+    const b=event.target.closest('button[data-sides]');if(!b)return;
+    sides.value=b.dataset.sides;
+    [...preset.querySelectorAll('button')].forEach(x=>x.classList.toggle('active',x===b));
+  });
+  roll.addEventListener('click',()=>{
+    if(roll.disabled)return;
+    try{
+      const sideCount=validateSides(sides.value);
+      const result=rollDice(sideCount,count.value);
+      roll.disabled=true;notice.textContent='';
+      out.innerHTML='<div class="stage-die rolling" aria-label="骰子正在滚动">🎲</div>';
+      setTimeout(()=>{
+        try{
+          out.innerHTML='<div class="stage-die" aria-hidden="true">🎲</div>';
+          document.getElementById('diceResultBody').innerHTML=diceResultHtml(result,sideCount);
+          const saved=globalThis.PlayHistory?.record(summarizeDice(result,sideCount));
+          if(saved===false){
+            notice.textContent='本次记录未保存，请保留浏览器数据。';
+            document.getElementById('diceResultBody').insertAdjacentHTML('beforeend',
+              '<p class="dice-result-meta" role="alert">⚠ 本次记录未保存，请保留浏览器数据。</p>');
+          }
+          overlay.hidden=false;close.focus();
+        }finally{roll.disabled=false;}
+      },760);
+    }catch(err){notice.textContent=String(err.message);roll.disabled=false;out.innerHTML='<div class="stage-die" aria-hidden="true">🎲</div>';}
+  });
+}
+</script>
+</body>
+</html>

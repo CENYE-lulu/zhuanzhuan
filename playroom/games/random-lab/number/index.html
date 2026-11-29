@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eef2d6">
+<title>随机数字｜随机工坊</title>
+<style>
+:root{--bg:#eef2d6;--grid:#dbe6bb;--ink:#243025;--green:#6f9d68;--green2:#4f7a52;--lemon:#e6d75d;--panel:#fffdf0;--muted:#6d786c;--line:#ccd8a7;--serif:"Noto Serif SC",ui-serif,"Songti SC",serif}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{min-height:100vh;padding:18px;color:var(--ink);font-family:var(--serif);
+  background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+.app{width:min(920px,100%);margin:0 auto}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px;margin-bottom:6px}
+.back-links{display:flex;gap:6px;align-items:center;min-width:0}
+.nav a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;
+  padding:8px 10px;border:1px solid var(--line);border-radius:999px;background:#fffdf0;
+  color:#3d603c;text-decoration:none;font-size:12px;font-weight:700;white-space:nowrap}
+.nav a:hover{border-color:var(--green2)}
+.nav .xy-journal-btn{position:static;inset:auto;min-height:42px;padding:8px 10px;
+  border-radius:999px;font:700 12px var(--serif);white-space:nowrap;box-shadow:none}
+.hero{text-align:center;padding:6px 0 4px}
+.hero h1{font-size:clamp(30px,7vw,48px);margin:0;letter-spacing:.04em;color:#33452f}
+.panel{margin-top:8px;background:rgba(255,253,240,.95);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 20px 50px rgba(63,83,52,.16)}
+
+/* The workspace stays compact; drawn numbers remain legible inside a result dialog. */
+.result-zone{min-height:clamp(116px,19dvh,176px);border:1px solid #d4ddb6;
+  border-radius:18px;display:grid;place-items:center;padding:10px;text-align:center;background:#fffff2c9}
+.number-stage-icon{font-size:clamp(39px,9vw,55px);line-height:1}
+.spinner{font-size:clamp(36px,9vw,58px);color:#6c9b65;animation:numberSpin .55s linear infinite}
+@keyframes numberSpin{0%{transform:translateY(-4px)}50%{transform:translateY(4px)}100%{transform:none}}
+.number-overlay{position:fixed;inset:0;z-index:3002;display:grid;place-items:center;
+  padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 14px);
+  background:#1b2918c9;backdrop-filter:blur(5px)}
+.number-overlay[hidden]{display:none}
+.number-card{width:min(470px,100%);max-height:88dvh;display:flex;flex-direction:column;
+  border-radius:21px;border:1px solid #a4b475;background:#f7f9e8;color:#28392a;
+  box-shadow:0 28px 75px #0007;padding:17px;text-align:center}
+.number-card-head{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:6px;align-items:center}
+.number-card-head h2{margin:0;font-size:clamp(20px,5vw,26px);white-space:nowrap}
+.number-card-head span{font-size:23px}
+.number-card-head button{min-height:42px;border:1px solid #b5c38d;border-radius:11px;
+  background:#fffdf3;color:#3d5a37;font-size:21px;cursor:pointer}
+.number-card-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:7px 1px}
+.number-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,82px),1fr));gap:8px}
+.number-cell{display:grid;place-items:center;min-height:55px;padding:8px 4px;background:#fff9b2;
+  border:1px solid #c9ce81;border-radius:12px;font-size:clamp(17px,5vw,24px);
+  font-weight:800;overflow-wrap:anywhere;color:#34472c}
+.number-cell.one{font-size:clamp(34px,10vw,54px);min-height:108px}
+.number-card-meta{font-size:12px;color:#627058;margin:7px 0 10px}
+.number-card-done{min-height:44px;width:100%;border:1px solid #7d9f69;border-radius:11px;
+  background:linear-gradient(135deg,#89b678,#d7c84f);color:#23301f;
+  font:800 15px var(--serif);cursor:pointer}
+.error{color:#944c35;font-size:12px;line-height:1.5;margin:7px 0}
+.error:empty{display:none}
+/* controls */
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:10px}
+.field{min-width:0}.field.mode-field{grid-column:span 2}.field.multiple-wrap.show{grid-column:span 1}
+.field label{display:block;font-size:12px;color:#667267;margin-bottom:6px}
+.field input,.field select{width:100%;padding:11px 12px;border:1px solid #c6d3a4;border-radius:13px;background:#fffff8;color:var(--ink);font:inherit}
+.field input:focus,.field select:focus{outline:none;border-color:var(--green)}
+.multiple-wrap{display:none}.multiple-wrap.show{display:block}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.toggle{display:flex;align-items:center;gap:8px;font-size:14px;color:#4f5a4e}
+.run{margin-left:auto;padding:13px 22px;border:1px solid #7d9f69;border-radius:14px;background:linear-gradient(135deg,#89b678,#d7c84f);color:#23301f;font:inherit;font-weight:900;letter-spacing:.06em;cursor:pointer;transition:.15s ease}
+.run:hover{filter:brightness(1.05);transform:translateY(-1px)}
+.run:disabled{opacity:.7;cursor:wait;transform:none}
+
+@media(max-width:720px){
+  body{padding:10px 12px 16px}.panel{padding:12px}
+  .hero h1{font-size:clamp(23px,6vw,32px)}
+  .field label{font-size:11px;margin-bottom:4px}.field input,.field select{min-height:42px;padding:8px 5px;font-size:13px}
+  .controls{gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .field.mode-field{grid-column:span 2}.field.multiple-wrap.show{grid-column:span 1}
+  .row{margin-top:9px}.run{min-height:44px;margin:0;padding:10px 14px}
+  .nav a,.nav .xy-journal-btn{padding:8px 7px;font-size:11px}
+}
+@media(max-width:350px){.nav a,.nav .xy-journal-btn{padding:7px 5px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.spinner{animation:none!important}*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+  <nav class="nav topbar" aria-label="游戏导航"><div class="back-links">
+  <a href="../" aria-label="返回随机工坊">← 工坊</a><a href="../../../" aria-label="返回游戏屋">⌂ 游戏屋</a>
+</div></nav>
+  <header class="hero"><h1>随机数字 🔢</h1></header>
+  <section class="panel">
+    <div id="output" class="result-zone"><div class="number-stage-icon" aria-hidden="true">🔢</div></div>
+    <div class="controls">
+      <div class="field"><label>最小值</label><input id="min" type="number" step="1" value="1"></div>
+      <div class="field"><label>最大值</label><input id="max" type="number" step="1" value="100"></div>
+      <div class="field"><label>抽几个</label><input id="count" type="number" min="1" max="100" step="1" value="1"></div>
+      <div class="field mode-field"><label>筛选模式</label><select id="mode">
+        <option value="any">任意整数</option><option value="odd">奇数</option><option value="even">偶数</option>
+        <option value="prime">质数</option><option value="multiple">某个数的倍数</option>
+      </select></div>
+      <div id="multipleWrap" class="field multiple-wrap"><label>谁的倍数</label><input id="multiple" type="number" step="1" value="3"></div>
+    </div>
+    <div class="row">
+      <label class="toggle"><input id="repeat" type="checkbox">允许重复</label>
+      <button id="run" class="run">抓数字 ✦</button>
+    </div>
+    <p id="numberNotice" class="error" role="status" aria-live="polite"></p>
+  </section>
+</main>
+<div id="numberOverlay" class="number-overlay" hidden>
+  <section class="number-card" role="dialog" aria-modal="true" aria-labelledby="numberResultTitle">
+    <header class="number-card-head"><span aria-hidden="true">🔢</span><h2 id="numberResultTitle">本次结果</h2>
+      <button id="numberClose" type="button" aria-label="关闭结果">×</button></header>
+    <div id="numberResultBody" class="number-card-body"></div>
+    <button id="numberDone" class="number-card-done" type="button">收起结果</button>
+  </section>
+</div>
+<script src="../shared/random.js?v=2"></script>
+<script>
+function toInteger(value,name){const n=Number(value);if(!Number.isInteger(n))throw new RangeError(`${name}必须是整数`);return n}
+function isPrime(n){if(!Number.isInteger(n)||n<2)return false;if(n===2)return true;if(n%2===0)return false;for(let i=3;i*i<=n;i+=2)if(n%i===0)return false;return true}
+function buildCandidates(min,max,mode='any',multiple){const lo=toInteger(min,'最小值'),hi=toInteger(max,'最大值');if(lo>hi)throw new RangeError('最小值不能大于最大值');if(hi-lo+1>200000)throw new RangeError('范围太大：最多允许 200000 个整数');let predicate;switch(mode){case'any':predicate=()=>true;break;case'odd':predicate=n=>Math.abs(n%2)===1;break;case'even':predicate=n=>n%2===0;break;case'prime':predicate=isPrime;break;case'multiple':{const m=toInteger(multiple,'倍数');if(m===0)throw new RangeError('倍数不能是 0');predicate=n=>n%m===0;break}default:throw new RangeError('未知筛选模式')}const out=[];for(let n=lo;n<=hi;n++)if(predicate(n))out.push(n);return out}
+function drawNumbers({min,max,count,mode='any',multiple,allowRepeat=false}){const c=toInteger(count,'抽取数量');if(c<1||c>100)throw new RangeError('抽取数量必须在 1 到 100 之间');const candidates=buildCandidates(min,max,mode,multiple);if(candidates.length===0)throw new RangeError('这个条件下没有合法数字');if(!allowRepeat&&c>candidates.length)throw new RangeError(`候选不足：只有 ${candidates.length} 个合法数字，不能无放回抽 ${c} 个`);if(allowRepeat)return Array.from({length:c},()=>candidates[XingyeRandom.randInt(candidates.length)]);return XingyeRandom.sampleWithoutReplacement(candidates,c)}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+function numberResultHtml(result,candidateCount,allowRepeat){
+  const boxes=result.map(n=>`<span class="number-cell${result.length===1?' one':''}">${n}</span>`).join('');
+  return `<p class="number-card-meta">抽出 ${result.length} 个数字 · 合法候选 ${candidateCount} 个 · ${allowRepeat?'允许重复':'无放回不重复'}</p>
+    <div class="number-grid">${boxes}</div>`;
+}
+if(typeof document!=='undefined'){
+  const mode=document.getElementById('mode'),wrap=document.getElementById('multipleWrap'),
+    out=document.getElementById('output'),run=document.getElementById('run'),
+    overlay=document.getElementById('numberOverlay'),notice=document.getElementById('numberNotice'),
+    close=document.getElementById('numberClose'),done=document.getElementById('numberDone');
+  const closeResult=()=>{overlay.hidden=true;run.focus();};
+  close.addEventListener('click',closeResult);done.addEventListener('click',closeResult);
+  overlay.addEventListener('click',e=>{if(e.target===overlay)closeResult();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)closeResult();});
+  mode.addEventListener('change',()=>wrap.classList.toggle('show',mode.value==='multiple'));
+  run.addEventListener('click',()=>{
+    if(run.disabled)return;
+    try{
+      const opts={min:document.getElementById('min').value,max:document.getElementById('max').value,
+        count:document.getElementById('count').value,mode:mode.value,
+        multiple:document.getElementById('multiple').value,allowRepeat:document.getElementById('repeat').checked};
+      const candidates=buildCandidates(opts.min,opts.max,opts.mode,opts.multiple);
+      const result=drawNumbers(opts);
+      run.disabled=true;notice.textContent='';
+      out.innerHTML='<div class="spinner" aria-label="随机数字正在抽取">123…</div>';
+      setTimeout(()=>{
+        try{
+          out.innerHTML='<div class="number-stage-icon" aria-hidden="true">🔢</div>';
+          document.getElementById('numberResultBody').innerHTML=numberResultHtml(result,candidates.length,opts.allowRepeat);
+          const saved=globalThis.PlayHistory?.record(`随机数字 ${opts.min}～${opts.max} · ${opts.mode} → ${result.join(' / ')}`);
+          if(saved===false){
+            notice.textContent='本次记录未保存，请保留浏览器数据。';
+            document.getElementById('numberResultBody').insertAdjacentHTML('beforeend',
+              '<p class="error" role="alert">⚠ 本次记录未保存，请保留浏览器数据。</p>');
+          }
+          overlay.hidden=false;close.focus();
+        }finally{run.disabled=false;}
+      },620);
+    }catch(err){out.innerHTML='<div class="number-stage-icon" aria-hidden="true">🔢</div>';notice.textContent=String(err.message);run.disabled=false;}
+  });
+}
+</script>
+</body>
+</html>

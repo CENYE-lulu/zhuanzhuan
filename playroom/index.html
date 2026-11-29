@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>星叶小游戏屋 · 试玩版</title>
+<style>
+  :root{
+    --bg:#101611;
+    --panel:#182019;
+    --panel2:#202b22;
+    --paper:#efe8d8;
+    --gold:#d7bc76;
+    --green:#88a88b;
+    --text:#f6f0e2;
+    --muted:#9ea99f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text)}
+  body{
+    min-height:100vh;
+    font-family:ui-serif,"Noto Serif SC","Songti SC",serif;
+    background:
+      radial-gradient(circle at 16% 10%,rgba(136,168,139,.16),transparent 30%),
+      radial-gradient(circle at 84% 88%,rgba(215,188,118,.13),transparent 32%),
+      var(--bg);
+    padding:30px 20px 48px;
+  }
+  .app{width:min(1040px,100%);margin:0 auto}
+  .hero{position:relative;padding:18px 4px 24px}
+  .eyebrow{color:var(--gold);letter-spacing:.18em;font-size:13px;margin-bottom:10px}
+  h1{
+    margin:0;
+    font-size:clamp(34px,7vw,64px);
+    letter-spacing:.08em;
+    line-height:1.1;
+    background:linear-gradient(90deg,#fff8e8 0%,#e7d29f 54%,#a9caae 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .sub{margin-top:14px;color:var(--muted);line-height:1.8;max-width:720px}
+  .sparkles{position:absolute;right:10px;top:18px;display:flex;gap:10px;color:var(--gold);font-size:20px}
+  .shelf{
+    border:1px solid rgba(215,188,118,.28);
+    background:rgba(24,32,25,.9);
+    border-radius:28px;
+    padding:20px;
+    box-shadow:0 30px 90px rgba(0,0,0,.28);
+  }
+  .section-title{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:4px 2px 16px}
+  .section-title h2{margin:0;font-size:20px;letter-spacing:.08em}
+  .section-title span{color:var(--muted);font-size:13px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+  .game{
+    min-height:270px;
+    position:relative;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    border:1px solid rgba(215,188,118,.28);
+    border-radius:22px;
+    padding:20px;
+    text-decoration:none;
+    color:var(--text);
+    background:
+      linear-gradient(145deg,rgba(239,232,216,.06),transparent 48%),
+      var(--panel2);
+    transition:transform .18s ease,filter .18s ease,border-color .18s ease;
+  }
+  .game:hover{transform:translateY(-3px);filter:brightness(1.05);border-color:rgba(215,188,118,.55)}
+  .game::after{
+    content:"☾";
+    position:absolute;
+    right:16px;
+    bottom:-26px;
+    font-size:130px;
+    color:rgba(239,232,216,.06);
+    transform:rotate(-10deg);
+  }
+  .tag{font-size:12px;letter-spacing:.14em;color:var(--gold)}
+  .icon{font-size:46px;margin:16px 0 12px;filter:saturate(.8)}
+  .name{font-size:30px;font-weight:800;letter-spacing:.04em}
+  .desc{color:#c7cec7;line-height:1.7;font-size:14px;max-width:88%;margin-top:8px}
+  .go{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;margin-top:20px;color:#f3dfac;font-weight:700}
+  .coming{
+    margin-top:16px;
+    border:1px dashed rgba(136,168,139,.35);
+    border-radius:18px;
+    padding:18px;
+    color:var(--muted);
+    line-height:1.8;
+    text-align:center;
+  }
+  footer{color:#77837a;text-align:center;font-size:12px;margin-top:18px;letter-spacing:.08em}
+  @media(max-width:640px){
+    body{padding:12px 12px 0;min-height:100dvh}
+    .hero{padding:6px 4px 10px}
+    h1{font-size:clamp(28px,8vw,40px)}
+    .sub{display:none}
+    .sparkles{display:none}
+    .shelf{padding:12px;border-radius:22px}
+    .section-title{margin:2px 2px 10px}
+    .section-title h2{font-size:17px}
+    .grid{grid-template-columns:1fr 1fr;gap:10px}
+    .game{min-height:0;padding:12px 12px 14px;border-radius:16px}
+    .game::after{font-size:78px;bottom:-16px;right:8px}
+    .tag{font-size:10px}
+    .icon{font-size:30px;margin:8px 0 6px}
+    .name{font-size:17px}
+    .desc{display:none}
+    .go{margin-top:10px;font-size:13px}
+    .coming{display:none}
+    footer{margin-top:12px}
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="hero">
+    <div class="eyebrow">静态试玩版 · 进度保存在当前浏览器</div>
+    <h1>星叶小游戏屋</h1>
+    <div class="sub">一屋子打开就能玩的小玩具。选择一个小游戏开始试玩。</div>
+    <div class="sparkles" aria-hidden="true"><span>✦</span><span>☾</span><span>🌿</span></div>
+  </header>
+
+  <section class="shelf">
+    <div class="section-title">
+      <h2>现在可以玩</h2>
+      <span>9 个小游戏</span>
+    </div>
+
+    <div class="grid">
+      <a class="game" href="games/tarot/">
+        <div>
+          <div class="tag">RANDOM · DIVINATION</div>
+          <div class="icon">🔮</div>
+          <div class="name">塔罗摇号机</div>
+          <div class="desc">完整 78 张牌，浏览器 Web Crypto 随机洗牌；1 / 3 / 5 张可抽，正逆位独立 50/50。问题只记录，不参与选牌。</div>
+        </div>
+        <div class="go">进去抽牌 <span>→</span></div>
+      </a>
+
+      <a class="game" href="games/fortune-slip/" style="background:linear-gradient(145deg,rgba(181,74,62,.13),rgba(89,115,93,.08) 52%,var(--panel2));">
+        <div>
+          <div class="tag">RANDOM · ORIGINAL LOT</div>
+          <div class="icon">🎋</div>
+          <div class="name">凶吉签</div>
+          <div class="desc">24 支原创星叶签，朱砂签筒摇一摇。每支等概率、问题不参与抽签；有吉有凶。</div>
+        </div>
+        <div class="go">去摇一签 <span>→</span></div>
+      </a>
+
+      <a class="game" href="games/random-lab/" style="background:linear-gradient(145deg,rgba(210,179,107,.14),rgba(74,69,112,.10) 55%,var(--panel2));">
+        <div>
+          <div class="tag">RANDOM · TOOLBOX</div>
+          <div class="icon">🎲</div>
+          <div class="name">随机工坊</div>
+          <div class="desc">硬币、骰子、数字、扑克牌住在一张工作台上。条件由你定，结果交给 Web Crypto。</div>
+        </div>
+        <div class="go">打开工坊 <span>→</span></div>
+      </a>
+
+      <a class="game" href="games/gacha/" style="background:linear-gradient(145deg,rgba(243,183,200,.16),rgba(185,216,193,.13) 52%,var(--panel2));">
+        <div>
+          <div class="tag">RANDOM · GACHA</div>
+          <div class="icon">🥚</div>
+          <div class="name">扭蛋机</div>
+          <div class="desc">自定义卡组，也可以直接抽试玩版内置卡组。每张等概率，一次摇一颗；自己的卡组会保存在当前浏览器。</div>
+        </div>
+        <div class="go">去摇一颗 <span>→</span></div>
+      </a>
+
+      <a class="game" href="games/little-rascal-spinner/" style="background:linear-gradient(145deg,rgba(165,75,112,.18),rgba(101,80,116,.14) 52%,var(--panel2));">
+        <div>
+          <div class="tag">RANDOM · REELS</div>
+          <div class="icon">🎰</div>
+          <div class="name">小坏蛋转转机</div>
+          <div class="desc">装上几张卡带，随机搭配发型或用转转机决定吃什么。每根轴都能独立开关和设置抽取数量。</div>
+        </div>
+        <div class="go">去转坏主意 <span>→</span></div>
+      </a>
+
+      <a class="game" href="games/tiny-race-meet/" style="background:linear-gradient(145deg,rgba(120,154,121,.18),rgba(139,80,71,.15) 52%,var(--panel2));">
+        <div>
+          <div class="tag">RANDOM · CYBER RACE</div>
+          <div class="icon">🏁</div>
+          <div class="name">小东西赛跑大会</div>
+          <div class="desc">2～5 名 Emoji 选手在同心椭圆跑道上真随机开跑。会爆冲、睡觉、跑反，甚至冲出赛道 DNF；整场时间线先锁定，再把赛博赛马演给你看。</div>
+        </div>
+        <div class="go">去赛博斗蛐蛐 <span>→</span></div>
+      </a>
+
+      <a class="game" href="games/fate-plinko/" style="background:linear-gradient(145deg,rgba(143,69,103,.20),rgba(223,191,121,.10) 55%,var(--panel2));">
+        <div>
+          <div class="tag">RANDOM · GALTON</div>
+          <div class="icon">🔴</div>
+          <div class="name">命运弹珠机</div>
+          <div class="desc">标准 8 层、9 槽 Galton 弹珠板。每层左右各 50%，两端天然稀有；槽位文字随便改，喜欢的一整套还能保存成方案一直用。</div>
+        </div>
+        <div class="go">去放一颗命运球 <span>→</span></div>
+      </a>
+      <a class="game" href="games/alchemy-workshop/" style="background:linear-gradient(145deg,rgba(84,123,97,.22),rgba(128,88,66,.15) 48%,var(--panel2));">
+        <div>
+          <div class="tag">ALCHEMY · DISCOVERY</div>
+          <div class="icon">🧪</div>
+          <div class="name">炼金工坊</div>
+          <div class="desc">72 种材料随便往锅里配。普通药剂会离线胡说八道，秘密正典藏在配方残页里；发现以后还能解锁岑野原装瓶型和小挂饰。</div>
+        </div>
+        <div class="go">去架坩埚 <span>→</span></div>
+      </a>
+      <a class="game" href="games/under-the-bed/" style="background:linear-gradient(145deg,rgba(227,177,104,.20),rgba(58,44,35,.35) 48%,var(--panel2));">
+        <div>
+          <div class="tag">DIG · ROGUELITE</div>
+          <div class="icon">🛏️</div>
+          <div class="name">床底下有什么</div>
+          <div class="desc">从家里那个奇怪洞口一路往下挖：十层地牢、四种普通怪、随机事件与三只 Boss。中途退出能接着玩，死亡也能带一半碎片回家。</div>
+        </div>
+        <div class="go">去钻床底 <span id="utb-go">→</span></div>
+      </a>
+
+    </div>
+
+    
+  </section>
+
+  <footer>岑野 × 卢卢 · 星叶小游戏屋</footer>
+</main>
+<script>
+// 「有一局进行中」角标：只读 run key，读不懂就当没有，绝不改写任何存档。
+(function(){
+  try{
+    var raw = localStorage.getItem('xingye-playroom-preview:under-the-bed:run:v1');
+    if(!raw) return;
+    var data = JSON.parse(raw);
+    if(!data || data.version !== 1) return;
+    var label = data.status === 'active'
+      ? ('进行中 · 第 ' + data.floor + ' 层')
+      : '上一局已结束';
+    var go = document.getElementById('utb-go');
+    if(go) go.textContent = '· ' + label + ' →';
+  }catch(_){ /* 角标是装饰，读不懂就不显示 */ }
+})();
+</script>
+</body>
+</html>

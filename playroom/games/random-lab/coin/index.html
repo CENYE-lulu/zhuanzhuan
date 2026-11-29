@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#132018" />
+<title>扔硬币｜随机工坊</title>
+<style>
+:root{--bg:#132018;--panel:#1d2b21;--cream:#fff1d0;--paper:#f7e8bf;--copper:#b87333;--gold:#d5aa55;--gold-soft:#f0cd80;--green:#6f9275;--ink:#2d241b;--muted:#aeb9ae;--line:rgba(213,170,85,.26);--serif:"Noto Serif SC",ui-serif,"Songti SC",serif}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{min-height:100vh;font-family:var(--serif);color:var(--cream);padding:18px;
+  background:radial-gradient(circle at 18% 10%,rgba(184,115,51,.2),transparent 30%),radial-gradient(circle at 84% 86%,rgba(111,146,117,.18),transparent 32%),var(--bg)}
+.app{width:min(900px,100%);margin:0 auto}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;min-height:42px}
+.nav .back-links{display:flex;align-items:center;gap:6px;min-width:0}
+.nav a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 10px;
+  border:1px solid var(--line);border-radius:999px;background:#18251d;color:#f0cd80;text-decoration:none;
+  font-size:12px;font-weight:700;white-space:nowrap}
+.nav a:hover{border-color:var(--gold-soft);background:#25362a}
+.nav a:focus-visible,.nav .xy-journal-btn:focus-visible{outline:2px solid var(--gold-soft);outline-offset:2px}
+.nav .xy-journal-btn{position:static;inset:auto;z-index:auto;border-radius:999px;min-height:42px;
+  padding:8px 10px;font:700 12px var(--serif);white-space:nowrap;box-shadow:none}
+.hero{text-align:center;padding:3px 0 2px}
+.hero h1{font-size:clamp(30px,7vw,48px);margin:0;letter-spacing:.06em;color:#f5e3b6}
+.panel{margin-top:8px;background:rgba(29,43,33,.94);border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 26px 70px rgba(0,0,0,.3)}
+
+/* stage */
+.stage{display:grid;place-items:center}
+.coin-zone{width:100%;min-height:188px;border-radius:22px;border:1px solid rgba(213,170,85,.14);display:grid;place-items:center;position:relative;overflow:hidden;
+  background:radial-gradient(circle at 50% 42%,rgba(213,170,85,.12),transparent 58%)}
+.coin-zone::after{content:"";position:absolute;bottom:52px;width:120px;height:20px;border-radius:50%;background:rgba(0,0,0,.35);filter:blur(6px);animation:shadowPulse 2.8s ease-in-out infinite}
+.coin{position:relative;z-index:1;width:150px;height:150px;border-radius:50%;display:grid;place-items:center;color:#5e351b;font-size:22px;font-weight:900;letter-spacing:.06em;text-align:center;
+  background:radial-gradient(circle at 35% 25%,#ffe6a6 0 12%,#dca44d 35%,#ad632e 72%,#7f431f 100%);
+  border:8px double rgba(79,42,21,.45);box-shadow:0 24px 40px rgba(0,0,0,.32),inset 0 0 0 7px rgba(255,239,180,.22);
+  animation:coinFloat 2.8s ease-in-out infinite}
+.coin.flipping{animation:coinFlip 1.05s cubic-bezier(.3,.7,.2,1)}
+.spark{position:absolute;font-size:22px;color:rgba(255,228,150,.5);animation:twinkle 2.4s ease-in-out infinite}
+.spark.s1{left:30px;top:34px}.spark.s2{right:34px;bottom:40px;animation-delay:.8s}
+@keyframes coinFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes shadowPulse{0%,100%{transform:scale(1);opacity:.35}50%{transform:scale(.8);opacity:.22}}
+@keyframes twinkle{0%,100%{opacity:.3;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes coinFlip{0%{transform:translateY(0) rotateY(0) rotateX(0)}35%{transform:translateY(-100px) rotateY(720deg) rotateX(180deg) scale(1.08)}70%{transform:translateY(-26px) rotateY(1260deg) rotateX(360deg)}100%{transform:translateY(0) rotateY(1440deg) rotateX(360deg)}}
+
+/* Results appear in a temporary card, never as a 100-item scrolling list. */
+.coin-result-overlay{position:fixed;inset:0;z-index:3002;background:#07120bc9;display:grid;
+  place-items:center;padding:calc(env(safe-area-inset-top,0px) + 16px) 14px calc(env(safe-area-inset-bottom,0px) + 16px);
+  backdrop-filter:blur(5px)}
+.coin-result-overlay[hidden]{display:none}
+.coin-result-card{width:min(440px,100%);max-height:86dvh;overflow:auto;position:relative;
+  border:1px solid #caa15b;border-radius:22px;background:linear-gradient(165deg,#f8edcf,#e7d19b);
+  color:#342619;padding:22px 18px 19px;box-shadow:0 26px 75px #000a;text-align:center}
+.coin-result-card::before{content:"";position:absolute;inset:7px;border:1px solid #b18a5360;
+  border-radius:16px;pointer-events:none}
+.coin-result-head{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:6px;
+  align-items:center;margin-bottom:8px}
+.coin-result-icon{font-size:23px;line-height:1;text-align:center}
+.coin-result-card h2{font-size:clamp(22px,6vw,28px);margin:0;text-align:center;
+  line-height:1.3;font-weight:900;white-space:nowrap}
+.coin-result-close{position:static;min-width:42px;min-height:42px;
+  border:1px solid #b99b6b;border-radius:12px;background:#fff3d4;color:#5b3b1e;font-size:19px;cursor:pointer}
+.coin-result-total{font-size:13px;color:#735b35;margin-bottom:15px}
+.coin-result-single{font-size:clamp(28px,9vw,44px);font-weight:900;margin:20px auto;
+  overflow-wrap:anywhere}
+.coin-result-single small{font-size:13px;display:block;font-weight:500;margin-top:8px;color:#735b35}
+.coin-result-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.coin-result-stat{padding:14px 8px;border:1px solid #c9ad7c;border-radius:16px;background:#fff8e9}
+.coin-result-stat strong{font-size:clamp(26px,8vw,40px);display:block;color:#764620}
+.coin-result-stat span{overflow-wrap:anywhere}
+.coin-result-stat small{font-size:12px;color:#735b35}
+.coin-result-verdict{font-size:14px;color:#72532b;margin:16px 0 0}
+.coin-result-done{margin-top:18px;min-height:44px;width:100%;border:1px solid #9c672e;
+  border-radius:12px;background:linear-gradient(135deg,#c88747,#915823);color:white;
+  font:800 15px var(--serif);cursor:pointer}
+#notice{min-height:0;color:#ffd4cb;font-size:12px;line-height:1.5}
+#notice:empty{display:none}
+/* controls */
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}
+.field.count-field{grid-column:1/-1}
+#flip{grid-column:1/-1}
+.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+.field input{width:100%;padding:11px 12px;border-radius:13px;border:1px solid var(--line);background:#101811;color:#fff;font:inherit;outline:none}
+.field input:focus{border-color:rgba(213,170,85,.65)}
+#flip{padding:13px 20px;border-radius:14px;border:1px solid rgba(255,236,181,.22);background:linear-gradient(135deg,#c27d3e,#8c5528);color:#fff;font:inherit;font-weight:800;letter-spacing:.06em;cursor:pointer;box-shadow:0 8px 20px rgba(75,39,18,.24);transition:.15s ease}
+#flip:hover{filter:brightness(1.07);transform:translateY(-1px)}
+#flip:disabled{opacity:.65;cursor:wait;transform:none}
+
+@media(max-width:720px){
+  body{padding:10px 12px 16px}.panel{padding:12px;border-radius:18px}
+  .hero h1{font-size:clamp(23px,6vw,32px)}
+  .coin-zone{min-height:clamp(160px,25dvh,225px)}
+  .coin{width:clamp(108px,16dvh,132px);height:clamp(108px,16dvh,132px);font-size:19px}
+  .controls{gap:8px;margin-top:10px}
+  .field label{margin-bottom:4px}.field input{padding:9px 10px;min-height:42px}
+  .nav a,.nav .xy-journal-btn{padding:8px 7px;font-size:11px}
+  #flip{min-height:44px;padding:10px}
+}
+@media(max-width:350px){.nav a,.nav .xy-journal-btn{font-size:10px;padding:7px 5px}}
+@media(prefers-reduced-motion:reduce){.coin,.spark,.coin-zone::after{animation:none!important}*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+  <nav class="nav topbar" aria-label="游戏导航">
+    <div class="back-links"><a href="../" aria-label="返回随机工坊">← 工坊</a><a href="../../../" aria-label="返回游戏屋">⌂ 游戏屋</a></div>
+  </nav>
+  <header class="hero"><h1>扔硬币 🪙</h1></header>
+  <section class="panel">
+    <div class="stage">
+      <div class="coin-zone"><span class="spark s1">✦</span><span class="spark s2">🌿</span><div id="coin" class="coin">正 / 反</div></div>
+
+    </div>
+    <div class="controls">
+      <div class="field count-field"><label for="count">扔几次</label><input id="count" type="number" min="1" max="100" step="1" value="1"></div>
+      <div class="field"><label for="front">正面叫啥</label><input id="front" value="正面"></div>
+      <div class="field"><label for="back">反面叫啥</label><input id="back" value="反面"></div>
+      <button id="flip">扔出去 ✦</button>
+    </div>
+    <p id="notice" role="status" aria-live="polite"></p>
+  </section>
+</main>
+<div id="coinResultOverlay" class="coin-result-overlay" hidden>
+  <section class="coin-result-card" role="dialog" aria-modal="true" aria-labelledby="coinResultTitle">
+    <header class="coin-result-head">
+      <span class="coin-result-icon" aria-hidden="true">🪙</span>
+      <h2 id="coinResultTitle">本次结果</h2>
+      <button id="coinResultClose" class="coin-result-close" type="button" aria-label="关闭结果">×</button>
+    </header>
+    <div id="coinResultBody"></div>
+    <button id="coinResultDone" class="coin-result-done" type="button">收起结果</button>
+  </section>
+</div>
+<script src="../shared/random.js?v=2"></script>
+<script>
+function validateCount(value){
+  const n = Number(value);
+  if(!Number.isInteger(n)) throw new RangeError('次数必须是整数');
+  if(n < 1 || n > 100) throw new RangeError('次数必须在 1 到 100 之间');
+  return n;
+}
+function cleanLabel(value,fallback){
+  const s = String(value ?? '').trim();
+  return s || fallback;
+}
+function createCoinDraw(count,frontLabel,backLabel){
+  const n=validateCount(count);
+  const front=cleanLabel(frontLabel,'正面');
+  const back=cleanLabel(backLabel,'反面');
+  // Each call remains an independent Web Crypto 50/50 outcome, regardless of labels.
+  const sides=Array.from({length:n},()=>XingyeRandom.randInt(2));
+  const results=sides.map(side=>side===0?front:back);
+  const frontCount=sides.filter(side=>side===0).length;
+  return {sides,results,front,back,count:n,
+    frontCount,backCount:n-frontCount,frontPct:frontCount/n*100,backPct:(n-frontCount)/n*100};
+}
+function createCoinResults(count,frontLabel,backLabel){
+  return createCoinDraw(count,frontLabel,backLabel).results;
+}
+function resultSummary(draw){
+  const f=draw.frontCount,b=draw.backCount;
+  return draw.count===1
+    ? `硬币 1 次 → ${draw.sides[0]===0?'正面':'反面'}（${draw.results[0]}）`
+    : `硬币 ${draw.count} 次 → 正面「${draw.front}」${f} 次（${draw.frontPct.toFixed(1)}%），反面「${draw.back}」${b} 次（${draw.backPct.toFixed(1)}%）`;
+}
+function resultHtml(draw){
+  if(draw.count===1){
+    return `<div class="coin-result-total">抛出 1 次</div>
+      <div class="coin-result-single">${escapeHtml(draw.results[0])}<small>${draw.sides[0]===0?'正面':'反面'}朝上</small></div>`;
+  }
+  const diff=Math.abs(draw.frontCount-draw.backCount);
+  const verdict=diff===0?'两面打平':`${draw.frontCount>draw.backCount?'正面':'反面'}多出 ${diff} 次`;
+  return `<div class="coin-result-total">抛出 ${draw.count} 次</div>
+    <div class="coin-result-stats">
+      <div class="coin-result-stat"><span>正面 · ${escapeHtml(draw.front)}</span><strong>${draw.frontCount}</strong><small>${draw.frontPct.toFixed(1)}%</small></div>
+      <div class="coin-result-stat"><span>反面 · ${escapeHtml(draw.back)}</span><strong>${draw.backCount}</strong><small>${draw.backPct.toFixed(1)}%</small></div>
+    </div><p class="coin-result-verdict">${verdict}</p>`;
+}
+if(typeof document!=='undefined'){
+  const countEl=document.getElementById('count');
+  const frontEl=document.getElementById('front');
+  const backEl=document.getElementById('back');
+  const button=document.getElementById('flip');
+  const coin=document.getElementById('coin');
+  const notice=document.getElementById('notice');
+  const overlay=document.getElementById('coinResultOverlay');
+  const closeButton=document.getElementById('coinResultClose');
+  const doneButton=document.getElementById('coinResultDone');
+  function closeResult(){overlay.hidden=true;button.focus();}
+  closeButton.addEventListener('click',closeResult);
+  doneButton.addEventListener('click',closeResult);
+  overlay.addEventListener('click',event=>{if(event.target===overlay)closeResult();});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!overlay.hidden)closeResult();});
+  button.addEventListener('click',()=>{
+    if(button.disabled)return;
+    try{
+      // Generate once before the animation. The animation never rerolls any side.
+      const draw=createCoinDraw(countEl.value,frontEl.value,backEl.value);
+      notice.textContent='';
+      button.disabled=true;
+      coin.classList.remove('flipping');void coin.offsetWidth;coin.classList.add('flipping');
+      setTimeout(()=>{
+        try{
+          coin.textContent=draw.results[draw.count-1];
+          document.getElementById('coinResultBody').innerHTML=resultHtml(draw);
+          const saved=globalThis.PlayHistory?.record(resultSummary(draw));
+          if(saved===false){
+            notice.textContent='本次记录未能保存，请先不要清理浏览器数据。';
+            document.getElementById('coinResultBody').insertAdjacentHTML('beforeend',
+              '<p class="coin-result-verdict" role="alert">⚠️ 本次记录未保存，请暂时不要清理浏览器数据。</p>');
+          }
+          overlay.hidden=false;
+          closeButton.focus();
+        }finally{button.disabled=false;}
+      },850);
+    }catch(err){notice.textContent=String(err.message);button.disabled=false;}
+  });
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));}
+</script>
+</body>
+</html>

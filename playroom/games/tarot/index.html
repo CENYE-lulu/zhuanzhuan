@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0f1c15" />
+<title>塔罗摇号机</title>
+<style>
+  :root{
+    --felt-1:#16291d;
+    --felt-2:#0e1c14;
+    --felt-3:#0a140e;
+    --paper:#ece2c6;
+    --paper-ink:#3a3323;
+    --gold:#c9a44c;
+    --gold-soft:#e6cf93;
+    --gold-line:rgba(201,164,76,.4);
+    --ink:#f2ecdb;
+    --muted:#a9b3a3;
+    --rev:#c98a86;
+    --serif:"Noto Serif SC",ui-serif,"Songti SC",serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    min-height:100vh;
+    color:var(--ink);
+    font-family:var(--serif);
+    background:
+      radial-gradient(120% 80% at 50% -10%, rgba(60,92,66,.28), transparent 55%),
+      radial-gradient(90% 70% at 15% 20%, rgba(201,164,76,.10), transparent 45%),
+      radial-gradient(90% 80% at 85% 85%, rgba(60,92,66,.16), transparent 50%),
+      radial-gradient(140% 120% at 50% 50%, var(--felt-1), var(--felt-2) 55%, var(--felt-3) 100%);
+    padding:16px;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      repeating-linear-gradient(115deg, rgba(255,255,255,.014) 0 2px, transparent 2px 5px),
+      radial-gradient(130% 100% at 50% 40%, transparent 60%, rgba(0,0,0,.42) 100%);
+    mix-blend-mode:soft-light;
+  }
+  .app{position:relative;z-index:1;width:min(1180px,100%);margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    min-height:44px;position:relative;z-index:10}
+  .home-link{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;
+    padding:8px 14px;border:1px solid var(--gold-line);border-radius:999px;
+    background:rgba(14,28,20,.83);box-shadow:0 5px 16px rgba(0,0,0,.22);
+    color:var(--gold-soft);text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.02em;
+    transition:background .18s ease,border-color .18s ease,transform .18s ease;
+  }
+  .home-link:hover{background:#21382a;border-color:var(--gold);transform:translateY(-1px)}
+  .home-link:focus-visible{outline:2px solid var(--gold-soft);outline-offset:3px}
+  .topbar .xy-journal-btn{
+    position:static;top:auto;right:auto;z-index:auto;min-height:42px;padding:8px 14px;
+    border-radius:999px;box-shadow:0 5px 16px rgba(0,0,0,.22);white-space:nowrap;
+  }
+  .topbar .xy-journal-btn:focus-visible{outline:2px solid var(--gold-soft);outline-offset:3px}
+  .head{margin:10px 2px 4px;text-align:center}
+  h1{
+    font-size:clamp(23px,4.6vw,44px);margin:0;letter-spacing:.05em;font-weight:900;
+    background:linear-gradient(92deg,#fff7e6 0%,var(--gold-soft) 52%,#a9c9ad 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-wrap:balance;
+  }
+  .head .sep{display:block;margin:6px auto 8px;width:60px;color:var(--gold);opacity:.8;font-size:14px}
+  .sub{color:var(--muted);font-size:13px;line-height:1.6;margin:0;max-width:34ch;margin-inline:auto}
+  .table{margin-top:10px;display:grid;grid-template-columns:1fr;gap:12px;align-items:start}
+  .deck-zone{position:relative;display:grid;place-items:center;padding:3px 0;min-height:0}
+  .astro-ring{
+    position:absolute;width:min(78vw,300px);aspect-ratio:1;border-radius:50%;
+    border:1px solid var(--gold-line);
+    box-shadow:0 0 0 10px rgba(201,164,76,.05), inset 0 0 0 12px rgba(201,164,76,.05), inset 0 0 40px rgba(201,164,76,.08);
+    background:radial-gradient(closest-side, transparent 78%, rgba(201,164,76,.10) 79% 81%, transparent 82%);
+    opacity:.9;
+  }
+  .astro-ring::before{
+    content:"✦   ☾   ✦   ☾   ✦   ☾";
+    position:absolute;inset:0;display:grid;place-items:start center;
+    color:rgba(201,164,76,.35);font-size:11px;letter-spacing:1.6em;padding-top:2px;
+    animation:none;
+  }
+  .deck{
+    position:relative;width:clamp(120px,34vw,168px);aspect-ratio:5/8;border-radius:14px;
+    background:linear-gradient(160deg,#12241a,#0c1712);
+    border:2px solid var(--gold);
+    box-shadow:0 22px 40px rgba(0,0,0,.5), 0 2px 0 #0a140e, 6px 8px 0 -2px rgba(12,23,18,.9), 12px 16px 0 -4px rgba(12,23,18,.75);
+  }
+  .deck::before{content:"";position:absolute;inset:7px;border:1px solid var(--gold-line);border-radius:9px;pointer-events:none}
+  .deck .mark{position:absolute;inset:0;display:grid;place-items:center;color:var(--gold-soft);opacity:.92}
+  .deck .mark svg{width:58%;height:58%;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+  .play-zone{display:flex;flex-direction:column;gap:9px;min-width:0}
+  .paper{
+    position:relative;background:linear-gradient(180deg,#efe6cb,#e3d6b2);color:var(--paper-ink);
+    border-radius:6px;padding:12px 14px 13px;
+    box-shadow:0 12px 26px rgba(0,0,0,.35), inset 0 0 30px rgba(120,92,45,.14);
+  }
+  .paper::before{content:"";position:absolute;inset:5px;border:1px solid rgba(102,84,59,.35);border-radius:4px;pointer-events:none}
+  .paper label{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:#6c5a38;letter-spacing:.04em;margin-bottom:5px}
+  .paper label::before,.paper label::after{content:"✦";color:#b48f45;font-size:11px}
+  .paper input{
+    width:100%;padding:9px 10px;border:1px solid rgba(102,84,59,.3);border-radius:5px;
+    background:rgba(255,252,242,.6);color:#3a3323;font:inherit;font-size:15px;text-align:center;outline:none;
+  }
+  .paper input:focus{border-color:#b48f45;background:#fffdf5}
+  .buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .plaque{
+    position:relative;cursor:pointer;font:inherit;font-weight:700;font-size:14px;
+    color:var(--ink);border:1px solid var(--gold-line);border-radius:12px;padding:13px 6px;
+    background:linear-gradient(180deg, rgba(28,44,33,.95), rgba(16,28,20,.95));
+    box-shadow:0 8px 18px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.05);
+    transition:transform .15s ease,border-color .15s ease,filter .15s ease;
+  }
+  .plaque::before{content:"";position:absolute;inset:4px;border:1px solid rgba(201,164,76,.22);border-radius:8px;pointer-events:none}
+  .plaque:hover{transform:translateY(-2px);border-color:var(--gold);filter:brightness(1.06)}
+  .plaque:active{transform:translateY(1px)}
+  .plaque:focus-visible{outline:2px solid var(--gold-soft);outline-offset:2px}
+  .plaque.gold{
+    color:#20180a;
+    background:linear-gradient(180deg,#e6cf93,#c9a44c);
+    border-color:#e6cf93;
+    box-shadow:0 10px 24px rgba(201,164,76,.28), inset 0 1px 0 rgba(255,255,255,.4);
+  }
+  .plaque.gold::before{border-color:rgba(90,66,20,.35)}
+  .meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:12.5px;padding:0 2px}
+  #status{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:70%}
+  .result-frame{
+    position:relative;border:1px solid var(--gold-line);border-radius:16px;
+    background:
+      radial-gradient(120% 90% at 50% 0%, rgba(201,164,76,.06), transparent 60%),
+      linear-gradient(180deg, rgba(16,30,21,.85), rgba(10,20,14,.9));
+    box-shadow:inset 0 0 0 6px rgba(201,164,76,.05), 0 16px 40px rgba(0,0,0,.4);
+    padding:16px;min-height:210px;
+    display:flex;gap:14px;align-items:stretch;justify-content:safe center;
+    overflow:hidden;
+  }
+  .result-frame:not(.has-result){min-height:84px;padding:10px}
+  .result-frame:not(.has-result) .empty{padding:8px 12px;border:0}
+  .result-frame:not(.has-result) .empty .moon{display:none}
+  /* One complete spread replaces the horizontal carousel. The private journal
+     remains the permanent history; tapping an individual card still opens its notes. */
+  .result-frame.has-result{
+    position:fixed;inset:0;z-index:3000;width:100vw;height:100dvh;
+    min-height:0;max-height:none;border:0;border-radius:0;
+    padding:calc(env(safe-area-inset-top,0px) + 68px)
+      max(16px,env(safe-area-inset-right,0px))
+      calc(env(safe-area-inset-bottom,0px) + 22px)
+      max(16px,env(safe-area-inset-left,0px));
+    background:rgba(7,17,12,.97);backdrop-filter:blur(9px);
+    display:flex;flex-direction:column;align-items:center;justify-content:safe center;
+    gap:10px;overflow-x:hidden;overflow-y:auto;scroll-snap-type:none;
+  }
+  .result-frame.has-result .spread-title{
+    flex:0 0 auto;margin:0;color:var(--gold-soft);font-size:clamp(19px,5vw,26px);
+    font-weight:900;letter-spacing:.08em;text-align:center;
+  }
+  .result-frame.has-result .spread-hint{
+    flex:0 0 auto;margin:0;text-align:center;color:var(--muted);font-size:12px;
+  }
+  .spread-grid{
+    width:min(100%,580px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+    gap:clamp(7px,2vw,13px);align-items:stretch;justify-items:stretch;
+    flex:0 0 auto;
+  }
+  .spread-grid .card{
+    width:100%;height:auto;aspect-ratio:5/8;min-width:0;min-height:0;
+    flex:none;scroll-snap-align:none;grid-column:span 2;
+    padding:clamp(7px,1.7vw,15px);border-radius:12px;
+  }
+  .spread-grid[data-count="1"]{width:min(64vw,235px)}
+  .spread-grid[data-count="1"] .card{grid-column:1/-1}
+  .spread-grid[data-count="5"] .card:nth-child(4){grid-column:2/span 2}
+  .spread-grid[data-count="5"] .card:nth-child(5){grid-column:4/span 2}
+  .spread-grid .card .name{font-size:clamp(13px,2.6vw,22px);margin-top:clamp(5px,1.8vw,18px);
+    overflow-wrap:anywhere}
+  .spread-grid .card .eng{font-size:clamp(9px,1.7vw,12px);overflow-wrap:anywhere}
+  .spread-grid .card .num{font-size:clamp(8px,1.8vw,11px)}
+  .spread-grid .card .symbol{font-size:clamp(27px,7vw,58px);left:9px;bottom:8px}
+  .spread-grid .card .ori{font-size:clamp(9px,1.8vw,12px);padding:4px 6px}
+  .xy-result-close{
+    position:fixed;top:calc(env(safe-area-inset-top,0px) + 16px);
+    right:calc(env(safe-area-inset-right,0px) + 16px);
+    z-index:3001;min-height:42px;padding:9px 16px;border:1px solid var(--gold-line);
+    border-radius:999px;background:#223328;color:var(--gold-soft);font:700 13px var(--serif);
+    cursor:pointer;box-shadow:0 7px 22px #0007;
+  }
+  .xy-result-close:focus-visible{outline:2px solid var(--gold-soft);outline-offset:3px}
+  @media(max-width:640px){
+    .result-frame.has-result{padding-left:12px;padding-right:12px;gap:8px}
+    .spread-grid{width:100%;gap:7px}
+    .spread-grid[data-count="1"]{width:min(66vw,230px)}
+    .spread-grid .card{padding:7px}
+    .spread-grid .card::before{inset:4px;border-radius:7px}
+    .spread-grid .card .name{font-size:clamp(11px,3.15vw,15px);line-height:1.23}
+    .spread-grid .card .eng{font-size:9px;margin-top:2px;line-height:1.15}
+    .spread-grid .card .num{font-size:8px;letter-spacing:0}
+    .spread-grid .card .symbol{font-size:31px;left:7px;bottom:9px}
+    .spread-grid .card .ori{font-size:10px;padding:3px 5px}
+    .spread-grid[data-count="1"] .card .name{font-size:22px}
+    .spread-grid[data-count="1"] .card .eng{font-size:12px}
+    .spread-grid[data-count="1"] .card .num{font-size:11px}
+    .spread-grid[data-count="1"] .card .symbol{font-size:58px}
+  }
+  @media(max-height:570px) and (max-width:640px){
+    .result-frame.has-result{justify-content:flex-start}
+    .spread-grid{width:min(100%,410px)}
+  }
+  .empty{
+    margin:auto;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.9;
+    border:1px dashed var(--gold-line);border-radius:12px;padding:26px 20px;width:100%;max-width:420px;
+  }
+  .empty .moon{display:block;font-size:26px;color:var(--gold);opacity:.7;margin-bottom:8px}
+  .card{
+    scroll-snap-align:center;flex:0 0 clamp(132px,44vw,178px);
+    border-radius:14px;background:linear-gradient(180deg,#efe7cd,#e0d4b0);color:var(--paper-ink);
+    padding:15px 14px 16px;position:relative;overflow:hidden;border:1px solid #cdbd93;
+    box-shadow:0 14px 30px rgba(0,0,0,.32);
+    display:flex;flex-direction:column;
+  }
+  .card::before{content:"";position:absolute;inset:8px;border:1px solid rgba(58,51,35,.22);border-radius:9px;pointer-events:none}
+  .card .num{font-size:11px;letter-spacing:.14em;color:#7a6c4d}
+  .card .name{font-size:clamp(20px,2.4vw,24px);font-weight:900;margin-top:18px;line-height:1.2}
+  .card .eng{font-size:12px;color:#8a7c5b;margin-top:5px}
+  .card .symbol{font-size:58px;position:absolute;left:14px;bottom:12px;opacity:.22;transition:none}
+  .card .ori{
+    align-self:flex-start;margin-top:auto;font-size:12px;padding:5px 10px;border-radius:999px;
+    background:rgba(96,120,90,.18);color:#4c6a4c;position:relative;z-index:1;
+  }
+  .card.rev .ori{background:rgba(176,92,88,.16);color:#9c4b4b}
+  .card.rev .symbol{transform:rotate(180deg)}
+  .playroom-mode{margin:12px 0 4px !important}
+  @media(max-width:640px){
+    body{padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 16px}
+    .head{margin:5px 0 2px}
+    h1{font-size:clamp(19px,5.8vw,28px);letter-spacing:.015em}
+    .head .sep{margin:2px auto;width:32px;font-size:12px}
+    .sub{display:none}
+    .table{gap:7px;margin-top:6px}
+    .deck-zone{padding:2px 0}
+    .astro-ring{width:min(48vw,176px);opacity:.7}
+    .deck{width:clamp(96px,24vw,116px);border-radius:10px;
+      box-shadow:0 12px 24px rgba(0,0,0,.42),6px 7px 0 -3px rgba(12,23,18,.75)}
+    .deck::before{inset:5px}
+    .play-zone{gap:7px}
+    .paper{padding:8px 10px 9px}
+    .paper label{font-size:12px;margin-bottom:4px}
+    .paper input{padding:8px 7px;font-size:14px;min-height:38px}
+    .buttons{gap:6px}
+    .plaque{padding:9px 2px;min-height:43px;font-size:clamp(11px,3.25vw,14px);border-radius:10px}
+    .plaque::before{inset:3px;border-radius:7px}
+    .meta{font-size:11px}
+    #status{max-width:72%}
+    .result-frame:not(.has-result){min-height:57px;padding:6px}
+    .result-frame:not(.has-result) .empty{font-size:12px;line-height:1.5;padding:5px 8px}
+    .home-link,.topbar .xy-journal-btn{min-height:42px;padding:7px 11px;font-size:12px}
+  }
+  @media(max-width:360px){.home-link,.topbar .xy-journal-btn{padding:7px 9px;font-size:11px}}
+  @media (min-width:840px){
+    body{padding:26px}
+    .head{text-align:left;margin-left:2px}
+    .sub{margin-inline:0}
+    .table{grid-template-columns:minmax(320px,.95fr) minmax(360px,1.15fr);gap:30px;align-items:center}
+    .deck-zone{padding:10px 0}
+    .astro-ring{width:min(34vw,360px)}
+    .deck{width:clamp(170px,20vw,220px)}
+    .result-frame{min-height:250px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="topbar" aria-label="游戏导航">
+    <a class="home-link" href="../../" aria-label="返回游戏屋">← 返回游戏屋</a>
+  </nav>
+  <header class="head">
+    <h1>塔罗摇号机</h1>
+    <span class="sep">☾</span>
+    <p class="sub">洗去杂念，让此刻的心，落在牌面上。</p>
+  </header>
+  <div class="table">
+    <div class="deck-zone">
+      <div class="astro-ring" aria-hidden="true"></div>
+      <div class="deck" aria-hidden="true">
+        <div class="mark">
+          <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.4">
+            <circle cx="50" cy="50" r="30" stroke-opacity=".5"/>
+            <circle cx="50" cy="50" r="22" stroke-opacity=".3"/>
+            <path d="M50 20 L53 44 L74 30 L56 50 L78 54 L54 57 L64 78 L50 58 L36 78 L46 57 L22 54 L44 50 L26 30 L47 44 Z" fill="currentColor" fill-opacity=".9" stroke="none"/>
+            <path d="M62 40 a15 15 0 1 1 -14 -20 a12 12 0 0 0 14 20 Z" fill="#0c1712" stroke="currentColor" stroke-opacity=".7"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <div class="play-zone">
+      <div class="paper">
+        <label for="question">这一次想问什么？</label>
+        <input id="question" placeholder="写下想问的问题（选填）" />
+      </div>
+      <div class="buttons">
+        <button id="shuffle" class="plaque" type="button">洗牌</button>
+        <button id="draw1" class="plaque" type="button">抽 1 张</button>
+        <button id="draw3" class="plaque" type="button">抽 3 张</button>
+        <button id="draw5" class="plaque gold" type="button">抽 5 张 ✦</button>
+      </div>
+      <div class="meta">
+        <span id="status">牌组已准备好。</span>
+        <span id="remain">剩余 78 张</span>
+      </div>
+      <div id="cards" class="cards result-frame">
+        <div class="empty"><span class="moon">☾</span>把问题放在心里，先洗牌，或直接伸手抽。</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="core.js?v=2"></script>
+<script src="notes-ui.js?v=3"></script>
+<script>
+const baseDeck = XingyeTarotCore.createTarotDeck();
+let deck = [];
+let round = 0;
+let history = [];
+function freshShuffle(){
+  deck = XingyeTarotCore.shuffleTarot(baseDeck);
+  round++;
+  document.getElementById("status").textContent = "第 "+round+" 次洗牌完成。";
+  document.getElementById("remain").textContent = "剩余 "+deck.length+" 张";
+  const resultBox=document.getElementById("cards");
+  resultBox.classList?.remove("has-result");
+  resultBox.removeAttribute?.("role");
+  resultBox.removeAttribute?.("aria-label");
+  resultBox.removeAttribute?.("aria-modal");
+  resultBox.innerHTML = '<div class="empty"><span class="moon">☾</span>洗好了。选一个抽牌数量。</div>';
+}
+function draw(n){
+  if(deck.length < n) freshShuffle();
+  const q = document.getElementById("question").value.trim() || "未命名问题";
+  const result = XingyeTarotCore.drawTarot({deck, count:n});
+  deck = result.deck;
+  const drawn = result.cards;
+  render(drawn);
+  history.unshift({
+    time:new Date().toLocaleTimeString(),
+    question:q,
+    cards:drawn.map(c=>c.name+(c.reversed?"·逆位":"·正位")).join(" ｜ ")
+  });
+  globalThis.PlayHistory?.record(`问题「${q}」→ ${history[0].cards}`);
+  document.getElementById("status").textContent = "问题：「"+q+"」";
+  document.getElementById("remain").textContent = "剩余 "+deck.length+" 张";
+  // 历史由共享游玩记录入口读取服务器；本页不再维护第二个临时弹窗。
+}
+function closeResult(){
+  const box=document.getElementById("cards");
+  if(!box.classList?.contains("has-result"))return;
+  box.classList.remove("has-result");
+  box.removeAttribute?.("role");
+  box.removeAttribute?.("aria-label");
+  box.removeAttribute?.("aria-modal");
+  box.innerHTML='<div class="empty"><span class="moon">☾</span>本次结果已收好，去右上角「游玩记录」查看。</div>';
+}
+function render(cards){
+  const box=document.getElementById("cards");
+  box.innerHTML='<button class="xy-result-close" type="button" aria-label="关闭抽牌结果">✕ 收起结果</button>'+
+    '<h2 class="spread-title" id="spreadTitle">本次结果</h2>';
+  box.classList.add("has-result");
+  box.setAttribute?.("role","dialog");
+  box.setAttribute?.("aria-modal","true");
+  box.setAttribute?.("aria-labelledby","spreadTitle");
+  box.onclick=event=>{if(event.target?.closest?.('.xy-result-close'))closeResult();};
+  const spread=document.createElement("div");
+  spread.className="spread-grid";
+  spread.dataset.count=String(cards.length);
+  cards.forEach(c=>{
+    const el=document.createElement("div");
+    el.className="card "+(c.reversed?"rev":"");
+    el.innerHTML=`
+      <div class="num">TAROT · ${c.no}</div>
+      <div class="name">${escapeHtml(c.name)}</div>
+      <div class="eng">${escapeHtml(c.eng)}</div>
+      <div class="symbol">${c.symbol}</div>
+      <div class="ori">${c.reversed?"逆位 ↕":"正位 ↑"}</div>`;
+    spread.appendChild(el);
+  });
+  box.appendChild(spread);
+  const hint=document.createElement("p");
+  hint.className="spread-hint";
+  hint.textContent="轻触任意一张牌，查看本次牌义";
+  box.appendChild(hint);
+  box.querySelector?.(".xy-result-close")?.focus?.();
+}
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+}
+document.getElementById("shuffle").onclick=freshShuffle;
+document.getElementById("draw1").onclick=()=>draw(1);
+document.getElementById("draw3").onclick=()=>draw(3);
+document.getElementById("draw5").onclick=()=>draw(5);
+document.addEventListener?.("keydown",event=>{
+  // Escape inside a single-card explanation closes that top-layer dialog only.
+  if(event.key==="Escape"&&!document.getElementById("card-note-dialog")?.open)closeResult();
+});
+freshShuffle();
+</script>
+</body>
+</html>

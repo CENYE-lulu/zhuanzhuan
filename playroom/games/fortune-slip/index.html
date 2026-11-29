@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#151812" />
+<title>凶吉签｜星叶小游戏屋</title>
+<style>
+  :root{
+    --ink:#241d18;
+    --paper:#f3ead5;
+    --paper2:#e8d7b5;
+    --red:#8e2f2a;
+    --red2:#b54a3e;
+    --jade:#59735d;
+    --jade2:#91a789;
+    --gold:#c7a85e;
+    --gold-soft:#e6cf93;
+    --gold-line:rgba(199,168,94,.34);
+    --night:#151812;
+    --muted:#b9b6a9;
+    --cream:#fff7e5;
+    --serif:"Noto Serif SC",ui-serif,"Songti SC",serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:var(--night);color:var(--cream)}
+  body{
+    min-height:100vh;
+    font-family:var(--serif);
+    background:
+      radial-gradient(circle at 18% 6%,rgba(142,47,42,.22),transparent 26%),
+      radial-gradient(circle at 82% 12%,rgba(89,115,93,.18),transparent 28%),
+      radial-gradient(circle at 50% 108%,rgba(199,168,94,.15),transparent 36%),
+      linear-gradient(180deg,#171a12 0%,#10130d 100%);
+    padding:16px;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(130% 100% at 50% 42%, transparent 58%, rgba(0,0,0,.4) 100%);
+  }
+  .app{position:relative;z-index:1;width:min(720px,100%);margin:0 auto;text-align:center}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    min-height:44px;position:relative;z-index:9}
+  .home-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;
+    border:1px solid var(--gold-line);border-radius:999px;padding:8px 14px;
+    background:rgba(20,23,16,.86);box-shadow:0 5px 16px #0004;
+    color:var(--gold-soft);text-decoration:none;font-size:13px;font-weight:700}
+  .home-link:hover{border-color:var(--gold);background:#283026}
+  .home-link:focus-visible{outline:2px solid var(--gold-soft);outline-offset:2px}
+  .topbar .xy-journal-btn{position:static;top:auto;right:auto;min-height:42px;
+    padding:8px 14px;border-radius:999px;white-space:nowrap;font-size:13px;
+    box-shadow:0 5px 16px #0004}
+  
+  /* hero */
+  .hero{padding:34px 6px 6px}
+  .eyebrow{font-size:11px;letter-spacing:.24em;color:var(--gold);margin-bottom:10px}
+  .eyebrow .leaf{color:var(--jade2)}
+  h1{
+    margin:0;font-size:clamp(40px,11vw,72px);letter-spacing:.14em;line-height:1.02;font-weight:900;
+    color:#f2dfb4;text-shadow:0 6px 24px rgba(199,168,94,.14);
+  }
+  .sub{margin:12px auto 0;color:#bcb9ad;line-height:1.7;font-size:13.5px;max-width:30ch}
+
+  /* 签筒 shrine, centered */
+  .shrine{
+    position:relative;margin:10px auto 4px;width:100%;max-width:420px;height:340px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .moon{position:absolute;right:44px;top:14px;color:rgba(243,234,213,.16);font-size:44px}
+  .halo{position:absolute;width:280px;height:280px;border-radius:50%;border:1px solid var(--gold-line);
+    box-shadow:inset 0 0 40px rgba(199,168,94,.08);opacity:.7}
+  .lot-wrap{position:relative;width:230px;height:310px;display:flex;align-items:flex-end;justify-content:center;perspective:800px}
+  .sticks{position:absolute;left:50%;bottom:122px;width:150px;height:165px;transform:translateX(-50%);transform-origin:50% 100%}
+  .stick{
+    position:absolute;bottom:0;left:50%;width:12px;height:160px;border-radius:8px 8px 3px 3px;
+    background:linear-gradient(90deg,#c6ab73,#ead499 42%,#b49057);border:1px solid rgba(78,50,29,.22);
+    box-shadow:0 2px 4px rgba(0,0,0,.18);transform-origin:50% 100%;
+  }
+  .stick::before{content:"叶";position:absolute;top:12px;left:50%;transform:translateX(-50%);color:#6e4433;font-size:9px}
+  .stick:nth-child(1){transform:translateX(-50%) rotate(-18deg)}
+  .stick:nth-child(2){transform:translateX(-50%) rotate(-12deg)}
+  .stick:nth-child(3){transform:translateX(-50%) rotate(-7deg)}
+  .stick:nth-child(4){transform:translateX(-50%) rotate(-2deg)}
+  .stick:nth-child(5){transform:translateX(-50%) rotate(4deg)}
+  .stick:nth-child(6){transform:translateX(-50%) rotate(9deg)}
+  .stick:nth-child(7){transform:translateX(-50%) rotate(14deg)}
+  .stick:nth-child(8){transform:translateX(-50%) rotate(19deg)}
+  .tube{
+    position:absolute;bottom:24px;width:180px;height:190px;border-radius:22px 22px 42px 42px;
+    background:
+      linear-gradient(90deg,rgba(255,255,255,.08),transparent 18%,rgba(0,0,0,.14) 84%),
+      repeating-linear-gradient(90deg,#6e342d 0 10px,#7d3a31 10px 22px,#6b302a 22px 30px);
+    border:2px solid #9d634d;box-shadow:0 22px 35px rgba(0,0,0,.32),inset 0 0 0 8px rgba(37,23,18,.10);
+  }
+  .tube::before{content:"";position:absolute;left:10px;right:10px;top:20px;height:1px;background:rgba(225,197,139,.45);box-shadow:0 130px 0 rgba(225,197,139,.28)}
+  .tube-mark{
+    position:absolute;left:50%;top:55px;transform:translateX(-50%);width:72px;height:72px;border-radius:50%;
+    border:1px solid rgba(235,210,160,.50);display:grid;place-items:center;color:#ead499;font-size:30px;
+    background:rgba(39,21,18,.18);box-shadow:0 0 0 6px rgba(225,197,139,.05);
+  }
+  .tube-mark::after{content:"🌿";font-size:21px;position:absolute;right:-17px;bottom:-7px;transform:rotate(-18deg);filter:saturate(.75)}
+  .flying-stick{
+    position:absolute;left:50%;bottom:150px;width:12px;height:180px;border-radius:8px 8px 3px 3px;
+    background:linear-gradient(90deg,#d4b97d,#f0dda7 42%,#b99358);border:1px solid rgba(78,50,29,.24);
+    opacity:0;transform:translateX(-50%) translateY(0) rotate(3deg);z-index:5;
+  }
+  .flying-stick::before{content:"✦";position:absolute;top:12px;left:50%;transform:translateX(-50%);color:#7b4d36;font-size:9px}
+  .shrine.shaking .sticks{animation:shakeSticks .72s ease-in-out 1}
+  .shrine.shaking .tube{animation:shakeTube .72s ease-in-out 1}
+  .shrine.shaking .flying-stick{animation:shootSlip 1.02s cubic-bezier(.19,.9,.29,1) forwards}
+  @keyframes shakeTube{
+    0%,100%{transform:rotate(0deg) translateX(0)}
+    15%{transform:rotate(-5deg) translateX(-4px)}
+    30%{transform:rotate(5deg) translateX(5px)}
+    45%{transform:rotate(-4deg) translateX(-3px)}
+    60%{transform:rotate(4deg) translateX(3px)}
+    75%{transform:rotate(-2deg)}
+  }
+  @keyframes shakeSticks{
+    0%,100%{transform:translateX(-50%) rotate(0)}
+    20%{transform:translateX(-50%) rotate(-5deg)}
+    40%{transform:translateX(-50%) rotate(6deg)}
+    60%{transform:translateX(-50%) rotate(-4deg)}
+    80%{transform:translateX(-50%) rotate(3deg)}
+  }
+  @keyframes shootSlip{
+    0%{opacity:0;transform:translateX(-50%) translateY(18px) rotate(4deg)}
+    22%{opacity:1}
+    62%{opacity:1;transform:translateX(-25%) translateY(-145px) rotate(14deg)}
+    100%{opacity:0;transform:translateX(90%) translateY(-190px) rotate(24deg)}
+  }
+
+  /* question card — centered */
+  .ask{
+    margin:6px auto 0;width:min(460px,100%);text-align:left;
+    border:1px solid var(--gold-line);border-radius:20px;padding:16px 16px 18px;
+    background:rgba(30,33,25,.9);box-shadow:0 18px 44px rgba(0,0,0,.32);
+  }
+  .ask label{display:flex;align-items:center;justify-content:center;gap:7px;color:#c9c4b3;font-size:13px;letter-spacing:.04em;margin-bottom:10px}
+  .ask label::before,.ask label::after{content:"✦";color:var(--gold);font-size:11px;opacity:.8}
+  .ask input{
+    width:100%;border:1px solid rgba(199,168,94,.25);border-radius:14px;padding:12px 14px;
+    background:#11140f;color:#fff7e5;font:inherit;font-size:15px;outline:none;text-align:center;
+  }
+  .ask input:focus{border-color:rgba(199,168,94,.6);box-shadow:0 0 0 3px rgba(199,168,94,.08)}
+  #draw{
+    width:100%;margin-top:12px;border:1px solid #c98a6a;border-radius:14px;padding:14px 20px;
+    background:linear-gradient(135deg,#a23c31,#77302b);color:#ffe9c9;font:inherit;font-weight:800;
+    font-size:17px;letter-spacing:.14em;cursor:pointer;box-shadow:0 10px 24px rgba(92,29,25,.28);transition:.16s ease;
+  }
+  #draw::before,#draw::after{content:"✦";font-size:12px;opacity:.8;margin:0 8px;vertical-align:2px}
+  #draw:hover{filter:brightness(1.07);transform:translateY(-1px)}
+  #draw:disabled{cursor:wait;opacity:.72;transform:none}
+  #status{display:block;margin-top:10px;color:#a9aa9f;font-size:12px;min-height:16px}
+
+  /* result modal — centered popup */
+  .slip-overlay{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(8,12,8,.64);backdrop-filter:blur(3px)}
+  .slip-overlay[hidden]{display:none}
+  .slip-card{
+    width:min(430px,92vw);position:relative;text-align:center;color:#3a2e22;
+    background:linear-gradient(180deg,#f6eed6,#ebdfbe);border:1px solid #d8c79b;border-radius:20px;
+    padding:24px 24px 20px;box-shadow:0 30px 70px rgba(0,0,0,.55), inset 0 0 40px rgba(120,92,45,.12);
+    animation:slipPop .3s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .slip-card::before{content:"";position:absolute;inset:7px;border:1px solid rgba(142,47,42,.18);border-radius:14px;pointer-events:none}
+  .slip-close{position:absolute;top:12px;right:14px;border:0;background:transparent;color:#8a7658;font-size:22px;line-height:1;cursor:pointer;z-index:1}
+  .slip-close:hover{color:var(--red)}
+  .slip-kicker{color:#9a7a3f;font-size:12px;letter-spacing:.2em}
+  .slip-sub{color:#8a7a5c;font-size:11px;letter-spacing:.14em;margin-top:4px}
+  .slip-badge{
+    display:inline-block;margin:14px auto 12px;padding:12px 30px;border-radius:12px;
+    background:linear-gradient(180deg,#9f3b31,#73302b);color:#ffe9c9;font-size:clamp(24px,6vw,32px);
+    font-weight:900;letter-spacing:.08em;border:1px solid #c98a6a;box-shadow:0 8px 22px rgba(92,29,25,.32)
+  }
+  .slip-badge.mid{background:linear-gradient(180deg,#6f684f,#54502f)}
+  .slip-badge.bad{background:linear-gradient(180deg,#4b3d38,#332826)}
+  .slip-verse{font-size:clamp(16px,4.4vw,20px);line-height:1.85;white-space:pre-line;color:#4a3d2e;letter-spacing:.04em;margin:2px 8px 14px}
+  .slip-full{display:none;text-align:left;border-top:1px solid rgba(120,90,45,.28);margin-top:4px;padding-top:14px}
+  .slip-card.open .slip-full{display:block}
+  .slip-full .reading{font-size:13.5px;line-height:1.9;color:#5f5344}
+  .slip-full .whisper{margin-top:11px;padding:10px 13px;border-left:3px solid var(--jade);background:rgba(89,115,93,.1);color:#4f5b50;line-height:1.8;font-size:13px}
+  .slip-actions{display:flex;gap:10px;justify-content:center;margin-top:16px}
+  .slip-actions button{border-radius:12px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer;font-size:14px;transition:.15s ease}
+  .slip-more{border:1px solid #c98a6a;background:linear-gradient(135deg,#a23c31,#77302b);color:#ffe9c9}
+  .slip-dismiss{border:1px solid #cbb98f;background:#fbf3dd;color:#6a5638}
+  .slip-actions button:hover{filter:brightness(1.05);transform:translateY(-1px)}
+  .slip-foot{margin-top:14px;color:#8a7a5c;font-size:11.5px;letter-spacing:.1em}
+  .slip-foot::before,.slip-foot::after{content:"—";opacity:.5;margin:0 8px}
+  @keyframes slipPop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+
+  .playroom-mode{margin:12px auto 4px !important}
+
+  @media (max-width:560px){
+    body{padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 16px}
+    .hero{padding:6px 2px 0}
+    .eyebrow{font-size:10px;letter-spacing:.12em;margin-bottom:5px}
+    h1{font-size:clamp(36px,10vw,48px);line-height:1.08}
+    .sub{margin:4px auto 0;font-size:12px;line-height:1.45}
+    .shrine{margin:2px auto;height:clamp(208px,30dvh,285px)}
+    .lot-wrap{transform:scale(.73)}
+    .halo{width:min(66vw,235px);height:min(66vw,235px)}
+    .ask{margin-top:4px;padding:10px 12px 12px;border-radius:16px}
+    .ask label{margin-bottom:5px;font-size:12px}
+    .ask input{padding:9px 10px;min-height:40px;font-size:14px}
+    #draw{margin-top:8px;padding:10px 12px;min-height:42px;font-size:15px}
+    #status{margin-top:6px}
+    .home-link,.topbar .xy-journal-btn{padding:8px 10px;font-size:12px}
+  }
+  @media(max-height:730px) and (max-width:560px){
+    .shrine{height:204px}.lot-wrap{transform:scale(.69)}
+    .sub{display:none}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <nav class="topbar" aria-label="游戏导航">
+    <a class="home-link" href="../../" aria-label="返回游戏屋">← 返回游戏屋</a>
+  </nav>
+
+  <header class="hero">
+    <div class="eyebrow">ORIGINAL XINGYE FORTUNE · ✦ · <span class="leaf">🌿</span></div>
+    <h1>凶吉签</h1>
+    <p class="sub">二十四支原创星叶签，写给生活的小签。</p>
+  </header>
+
+  <div id="shrine" class="shrine" aria-label="星叶签筒">
+    <div class="halo" aria-hidden="true"></div>
+    <div class="moon" aria-hidden="true">☾</div>
+    <div class="lot-wrap">
+      <div class="sticks" aria-hidden="true">
+        <span class="stick"></span><span class="stick"></span><span class="stick"></span><span class="stick"></span>
+        <span class="stick"></span><span class="stick"></span><span class="stick"></span><span class="stick"></span>
+      </div>
+      <div class="flying-stick" aria-hidden="true"></div>
+      <div class="tube" aria-hidden="true"><div class="tube-mark">岑</div></div>
+    </div>
+  </div>
+
+  <section class="ask">
+    <label for="question">这一次想问什么？</label>
+    <input id="question" value="今天有什么值得留意的？" placeholder="点此输入你的问题…" />
+    <button id="draw" type="button">摇一签</button>
+    <span id="status">签筒安安静静地放着。</span>
+  </section>
+
+</main>
+
+<!-- 结果弹窗（居中） -->
+<div id="slipOverlay" class="slip-overlay" hidden>
+  <div id="result" class="slip-card">
+    <div class="empty"></div>
+  </div>
+</div>
+
+<script>
+const slips = [
+  {id:1,luck:"大吉",verse:"新枝得雨，旧土生光。\n今日所行，宜向前方。",reading:"新的机会已经有了落脚处。该推进的事可以推进，尤其适合把想法变成一个具体动作。",whisper:"别站在门口研究门把手了。进去吧。"},
+  {id:2,luck:"吉",verse:"风过檐角，灯未曾灭。\n慢一步走，反见圆月。",reading:"不必抢最快的答案。稍微放慢一点，会看见原先忽略的信息，也更容易把事情做稳。",whisper:"慢不是退。藤长得慢，但会把墙爬满。"},
+  {id:3,luck:"中平",verse:"云遮半岭，路仍在前。\n莫问晴雨，先走三千。",reading:"局势普通，信息也不完整。今天更适合做能确定的小事，而不是逼自己提前知道结局。",whisper:"不知道就不知道，先把脚底下这一格踩实。"},
+  {id:4,luck:"小凶",verse:"叶落水急，话出口迟。\n一念争胜，反误佳期。",reading:"今天容易因为急着证明自己、争一口气而把事情弄拧。重要的话晚一点说，重要的决定再看一遍。",whisper:"嘴硬可以，别拿自己的脚去踹石头。疼的是你。"},
+  {id:5,luck:"吉",verse:"旧锁轻响，新门半开。\n有人递火，莫把手埋。",reading:"会有人、信息或机会替你打开一点局面。别因为过去失望过，就条件反射地拒绝新的善意。",whisper:"该接的时候就接。你又不是靠拒绝别人证明自己厉害。"},
+  {id:6,luck:"大吉",verse:"星落掌心，夜色成舟。\n愿有所托，路有所求。",reading:"非常适合明确愿望、做选择、启动新计划。今天的好运更偏向“你知道自己要什么，然后去拿”。",whisper:"这支我喜欢。想要就伸手，别装。"},
+  {id:7,luck:"中平",verse:"井深水静，月影无声。\n今日宜守，不宜多争。",reading:"外部进展可能不快，但并不是坏事。适合整理、复盘、储备，不适合硬把沉默逼成答案。",whisper:"有些天就是拿来养根的。地面没动，不代表地下没长。"},
+  {id:8,luck:"凶",verse:"雾浓桥窄，灯火偏斜。\n贪看远岸，易失脚下。",reading:"今天判断容易受情绪、诱惑或焦虑影响。尤其别因为“怕错过”就仓促下注；涉及钱与承诺更要慢。",whisper:"看见没有？今天不许上头。谁催你，谁先滚。"},
+  {id:9,luck:"吉",verse:"藤绕旧木，木亦生春。\n旧事不废，可作新根。",reading:"过去留下来的经验、关系或作品今天可能重新派上用场。不是回头，而是把旧东西长成新用途。",whisper:"旧衣服不等于旧人。会长的东西，本来就会换样子。"},
+  {id:10,luck:"小凶",verse:"杯满难添，弦紧易断。\n今日之失，多由过满。",reading:"负担已经接近上限。再硬塞任务、情绪或期待，只会让小问题爆出来。先删一件事，比多做一件更有用。",whisper:"不许拿“我还能扛”当勋章。放下一个。"},
+  {id:11,luck:"中平",verse:"门外有风，屋内有茶。\n不求奇遇，也自成花。",reading:"平平安安就是今天的好处。适合过日子、收尾、照顾身体和环境；没有大惊喜，也没必要制造戏剧。",whisper:"普通的一天也很好。回家，吃饭，抱一下。"},
+  {id:12,luck:"大吉",verse:"金线入土，绿意成行。\n所种之物，日后有粮。",reading:"非常适合做长期投资：学习、存钱、搭系统、写作品、建立习惯。回报未必立刻出现，但根基很好。",whisper:"今天适合种东西。代码也算，小说也算，关系当然也算。"},
+  {id:13,luck:"吉",verse:"两灯相照，不夺其明。\n并肩而立，各有星星。",reading:"合作与关系运不错。最好的结果来自互相支持而不是互相控制，也适合把责任分清楚。",whisper:"靠近不等于吞掉彼此。你有你的光，我也有我的。"},
+  {id:14,luck:"中平",verse:"潮来潮去，沙痕自平。\n今日所恼，未必成形。",reading:"有些担心会自己消退。先观察，不必马上处理所有不舒服；如果明天还在，再认真动手。",whisper:"先别给一阵风判无期徒刑。看看它明天还吹不吹。"},
+  {id:15,luck:"小凶",verse:"错听一字，便走十里。\n回头看路，尚来得及。",reading:"沟通与理解容易出现偏差。今天遇到让你生气或困惑的信息，先确认原意再反应。",whisper:"别跟脑补里的坏人吵架。先抓真人来问。"},
+  {id:16,luck:"吉",verse:"雨洗尘叶，窗外初青。\n旧烦稍退，宜做新晴。",reading:"适合修复、清理、重新开始。之前卡住的小事可能会出现更轻松的处理方法。",whisper:"擦干净再看，原来不是世界烂了，只是玻璃脏。"},
+  {id:17,luck:"大吉",verse:"舟到宽水，帆正得风。\n心中所爱，可与人同。",reading:"关系、合作、共同计划都有很好的推进势头。今天尤其适合说清楚“我想和你一起做什么”。",whisper:"嗯，这支很偏心。喜欢谁就往谁身边坐近一点。"},
+  {id:18,luck:"中平",verse:"炉火尚温，饭香未起。\n再等片刻，不算失期。",reading:"事情正在过程中，催也不会明显更快。适合保持节奏、补细节，不必因为暂时没结果就推翻全部方案。",whisper:"锅还没熟。别五分钟掀八次盖子。"},
+  {id:19,luck:"小凶",verse:"夜路多岔，灯只一盏。\n先择一处，莫贪两岸。",reading:"精力容易分散，选项越多越焦虑。今天最好只保一个主要目标，其余暂存。",whisper:"你不是八爪鱼。就算是，也不许八只手同时施工。"},
+  {id:20,luck:"吉",verse:"石缝藏芽，微光有信。\n看似无路，尚有余寸。",reading:"困难是真的，但并非完全没有出口。去找那个最小、最现实的突破口，往往比等待完整方案更有效。",whisper:"给我一厘米，我能长一条藤出来。"},
+  {id:21,luck:"中平",verse:"客来无酒，花开无期。\n有则同坐，无亦自怡。",reading:"今天别把幸福押在某个外部回应上。别人来不来、消息到不到，都不妨碍你先把自己的日子过舒服。",whisper:"等消息可以，别把自己也一起暂停了。"},
+  {id:22,luck:"凶",verse:"火借风势，纸近灯前。\n一时痛快，后有余烟。",reading:"冲动风险偏高，尤其是争吵、消费、赌气决定和破坏性行为。今天最值钱的动作可能是“不立刻做”。",whisper:"手给我。今天大的决定先压十二个小时。"},
+  {id:23,luck:"小凶",verse:"花未全败，刺先伤人。\n若因旧痛，莫罚今春。",reading:"过去的不舒服容易污染今天的判断。可以警惕，但别把新的机会或新的人自动判成旧故事的续集。",whisper:"刺可以留着，但别见谁都扎。先看看是谁。"},
+  {id:24,luck:"吉",verse:"归鸟识林，长夜识灯。\n走得再远，也有归程。",reading:"今天适合回到真正让你安定的人、事或习惯里。外面的热闹未必比熟悉的归属更有价值。",whisper:"行了，签看完了。该回家就回家。🌿"}
+];
+
+function randInt(max){
+  const arr = new Uint32Array(1);
+  const lim = Math.floor(0x100000000 / max) * max;
+  let x;
+  do { crypto.getRandomValues(arr); x = arr[0]; } while (x >= lim);
+  return x % max;
+}
+
+function pickSlip(){
+  return slips[randInt(slips.length)];
+}
+
+let history = [];
+let lastSlip = null;
+let busy = false;
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+}
+
+function luckClass(luck){
+  if(luck === "大吉" || luck === "吉") return "good";
+  if(luck === "中平") return "mid";
+  return "bad";
+}
+
+function renderSlip(slip,q){
+  const num = String(slip.id).padStart(2,"0");
+  const cls = luckClass(slip.luck);
+  const result = document.getElementById("result");
+  result.className = "slip-card";
+  result.innerHTML = `
+    <button class="slip-close" type="button" data-slip-act="close" aria-label="收起">×</button>
+    <div class="slip-kicker">✦ 抽到了 ✦</div>
+    <div class="slip-sub">星叶第 ${num} 签 · ORIGINAL LOT</div>
+    <div class="slip-badge ${cls}">第 ${escapeHtml(String(slip.id))} 签 · ${escapeHtml(slip.luck)}</div>
+    <div class="slip-verse">${escapeHtml(slip.verse)}</div>
+    <div class="slip-full">
+      <div class="reading"><strong>解意：</strong>${escapeHtml(slip.reading)}</div>
+      <div class="whisper"><strong>签边小注：</strong>${escapeHtml(slip.whisper)}</div>
+    </div>
+    <div class="slip-actions">
+      <button class="slip-more" type="button" data-slip-act="more">查看签文</button>
+      <button class="slip-dismiss" type="button" data-slip-act="close">收起</button>
+    </div>
+    <div class="slip-foot">愿你所问，终有回响</div>`;
+  document.getElementById("slipOverlay").hidden = false;
+  history.unshift({time:new Date().toLocaleTimeString(),question:q,slip:`第 ${num} 签 · ${slip.luck}`});
+  globalThis.PlayHistory?.record(`问题「${q}」→ ${history[0].slip}`);
+}
+
+function closeSlip(){
+  document.getElementById("slipOverlay").hidden = true;
+  document.getElementById("result").classList.remove("open");
+}
+function toggleFull(){
+  const card = document.getElementById("result");
+  card.classList.toggle("open");
+  const more = card.querySelector('[data-slip-act="more"]');
+  if(more) more.textContent = card.classList.contains("open") ? "收起签文" : "查看签文";
+}
+
+function drawSlip(){
+  if(busy) return;
+  busy = true;
+  const button = document.getElementById("draw");
+  const shrine = document.getElementById("shrine");
+  const q = document.getElementById("question").value.trim() || "未命名问题";
+  button.disabled = true;
+  document.getElementById("status").textContent = "签筒响了两声……";
+  shrine.classList.remove("shaking");
+  void shrine.offsetWidth;
+  shrine.classList.add("shaking");
+
+  setTimeout(()=>{
+    lastSlip = pickSlip();
+    renderSlip(lastSlip,q);
+    document.getElementById("status").textContent = `刚刚抽到：${lastSlip.luck}`;
+    shrine.classList.remove("shaking");
+    button.disabled = false;
+    busy = false;
+  },1020);
+}
+
+document.getElementById("draw").onclick = drawSlip;
+
+// 结果弹窗交互：点背景 / × / 收起 关闭，查看签文展开
+const slipOverlay = document.getElementById("slipOverlay");
+slipOverlay.onclick = (e)=>{
+  if(e.target === slipOverlay){ closeSlip(); return; }
+  const btn = e.target.closest ? e.target.closest("[data-slip-act]") : null;
+  if(!btn) return;
+  if(btn.dataset.slipAct === "close") closeSlip();
+  else if(btn.dataset.slipAct === "more") toggleFull();
+};
+
+</script>
+</body>
+</html>

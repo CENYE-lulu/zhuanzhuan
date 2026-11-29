@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a1012">
+<title>抽扑克牌｜随机工坊</title>
+<style>
+:root{--bg:#1a1012;--panel:#241518;--wine:#7f1d2d;--wine2:#9a293d;--ivory:#fff7e8;--ink:#2a2020;--muted:#c1adaf;--line:rgba(255,247,232,.16);--serif:"Noto Serif SC",ui-serif,"Songti SC",serif}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{min-height:100vh;padding:18px;color:var(--ivory);font-family:var(--serif);
+  background:radial-gradient(circle at 18% 10%,rgba(127,29,45,.3),transparent 32%),radial-gradient(circle at 82% 82%,rgba(255,247,232,.08),transparent 32%),var(--bg)}
+.app{width:min(960px,100%);margin:0 auto}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px;margin-bottom:6px}
+.back-links{display:flex;align-items:center;gap:6px;min-width:0}
+.nav a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;
+  padding:8px 10px;border:1px solid var(--line);border-radius:999px;
+  background:#29181c;color:#f4d4d8;text-decoration:none;font-size:12px;font-weight:700;white-space:nowrap}
+.nav a:hover{border-color:#cf9098}
+.nav .xy-journal-btn{position:static;inset:auto;min-height:42px;padding:8px 10px;
+  border-radius:999px;font:700 12px var(--serif);box-shadow:none;white-space:nowrap}
+.hero{text-align:center;padding:6px 0 4px}
+.hero h1{font-size:clamp(30px,7vw,48px);margin:0;letter-spacing:.06em}
+.panel{margin-top:8px;background:rgba(36,21,24,.95);border:1px solid var(--line);border-radius:20px;padding:13px;box-shadow:0 26px 70px rgba(0,0,0,.32)}
+
+/* Compact table. Completed hands live in a scrollable result card. */
+.table{min-height:clamp(128px,22dvh,195px);border-radius:18px;border:1px solid var(--line);
+  padding:9px;background:linear-gradient(180deg,#401c2533,#16090e);display:grid;place-items:center}
+.shuffle{width:84px;height:112px;position:relative;margin:5px auto}
+.back{position:absolute;inset:0;border-radius:12px;
+  background:repeating-linear-gradient(45deg,#7f1d2d 0 8px,#40101a 8px 16px);
+  border:6px solid var(--ivory);box-shadow:0 12px 24px #0005}
+.shuffle .back:nth-child(1){animation:shuffleA .8s ease infinite}
+.shuffle .back:nth-child(2){animation:shuffleB .8s ease infinite}
+@keyframes shuffleA{0%{transform:translateX(0) rotate(0)}45%{transform:translateX(-32px) rotate(-10deg)}100%{transform:none}}
+@keyframes shuffleB{0%{transform:translateX(0) rotate(0)}45%{transform:translateX(32px) rotate(10deg)}100%{transform:none}}
+@keyframes cardFlip{from{opacity:0;transform:rotateY(90deg) translateY(8px)}to{opacity:1;transform:none}}
+.cards-overlay{position:fixed;inset:0;z-index:3002;display:grid;place-items:center;
+  padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px);
+  background:#180b11dd;backdrop-filter:blur(5px)}
+.cards-overlay[hidden]{display:none}
+.cards-modal{width:min(540px,100%);max-height:91dvh;display:flex;flex-direction:column;
+  border:1px solid #aa6779;border-radius:20px;padding:14px;background:#321b23;
+  box-shadow:0 28px 70px #000b;color:#fff0ea}
+.cards-modal-head{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:6px;align-items:center}
+.cards-modal-head span{font-size:23px}.cards-modal-head h2{font-size:clamp(20px,5vw,26px);margin:0;text-align:center}
+.cards-modal-head button{min-height:42px;border:1px solid #a36d7a;border-radius:11px;background:#482731;
+  color:#fff0ea;font-size:21px;cursor:pointer}
+.cards-modal-body{overflow:auto;min-height:0;overscroll-behavior:contain;padding:7px 3px}
+.cards-modal-body .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));
+  gap:9px;justify-items:center;margin:6px 0}
+.card{width:100%;max-width:106px;aspect-ratio: .705;border-radius:11px;
+  background:var(--ivory);color:var(--ink);border:1px solid #e3d5bf;
+  padding:9px;display:flex;flex-direction:column;justify-content:space-between;
+  box-shadow:0 7px 17px #0005;animation:cardFlip .45s ease both}
+.card.red{color:#b21f34}.card .rank{font-size:20px;font-weight:900}
+.card .suit{font-size:30px;text-align:center}.card .bottom{text-align:right;transform:rotate(180deg)}
+.card-note{font-size:12px;color:#dfc8ca;line-height:1.5;overflow-wrap:anywhere}
+.cards-modal-done{flex:0 0 auto;min-height:44px;width:100%;margin-top:9px;border:1px solid #bd7c86;
+  border-radius:11px;background:linear-gradient(135deg,#9a293d,#4d121b);color:#fff;
+  font:800 15px var(--serif);cursor:pointer}
+.error{font-size:12px;color:#ffd5db;line-height:1.5;margin:7px 0}
+.error:empty{display:none}
+/* First choose a preset; keep full checkbox filters available on demand. */
+.section{margin-top:11px}.section-title{display:block;font-size:12px;color:#d9b9be;margin-bottom:5px}
+#deckPreset,#count{width:100%;min-height:43px;padding:9px 11px;border-radius:12px;
+  border:1px solid var(--line);background:#180d12;color:#fff0e8;font:inherit}
+.main-controls{display:grid;grid-template-columns:minmax(0,1fr) 105px;gap:9px;align-items:end;margin-top:10px}
+.main-controls>*{min-width:0}
+#draw{width:100%;min-height:44px;margin-top:9px;padding:10px;
+  border:1px solid #a64d59;border-radius:12px;background:linear-gradient(135deg,#9a293d,#4d121b);
+  color:#fff;font:800 15px var(--serif);cursor:pointer}
+#draw:disabled{opacity:.65;cursor:wait}
+.meta{font-size:12px;color:#cdb4b8;margin-top:7px}
+.advanced{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:0 10px 10px;
+  background:#1b1016}
+.advanced summary{cursor:pointer;list-style:none;min-height:40px;display:flex;align-items:center;
+  justify-content:space-between;font-size:13px;color:#e2c5cf;font-weight:700}
+.advanced summary::-webkit-details-marker{display:none}.advanced summary::after{content:"⌄";font-size:18px}
+.advanced[open] summary::after{content:"⌃"}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.checks label{min-width:0;display:flex;align-items:center;gap:4px;padding:8px;
+  border:1px solid var(--line);border-radius:10px;background:#25151b;font-size:12px}
+#ranks{grid-template-columns:repeat(auto-fit,minmax(52px,1fr))}
+#ranks label{justify-content:center}
+.checks input{accent-color:#b84d64}
+@media(max-width:720px){
+  body{padding:10px 12px 16px;min-height:100dvh}
+  .panel{padding:12px;margin-top:8px}
+  .hero{padding:2px 0}.hero h1{font-size:clamp(24px,6vw,32px)}
+  .table{min-height:clamp(112px,19dvh,172px)}
+  .main-controls{grid-template-columns:minmax(0,1fr) 91px}
+  .nav a,.nav .xy-journal-btn{padding:8px 7px;font-size:11px}
+}
+@media(max-width:350px){.nav a,.nav .xy-journal-btn{padding:7px 5px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.shuffle .back{animation:none!important}*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+  <nav class="nav topbar" aria-label="游戏导航"><div class="back-links">
+  <a href="../" aria-label="返回随机工坊">← 工坊</a><a href="../../../" aria-label="返回游戏屋">⌂ 游戏屋</a>
+</div></nav>
+  <header class="hero"><h1>抽扑克牌 🃏</h1></header>
+  <section class="panel">
+    <div id="output" class="table"><div class="shuffle" aria-label="牌堆"><div class="back"></div></div></div>
+    <div class="main-controls">
+      <div><label class="section-title" for="deckPreset">牌组</label>
+        <select id="deckPreset">
+          <option value="all">标准扑克牌 · 52张</option>
+          <option value="jokers">含大小王 · 54张</option>
+          <option value="red">只要红牌</option><option value="black">只要黑牌</option>
+          <option value="face">只要人头牌</option><option value="custom">自定义筛选</option>
+        </select></div>
+      <div><label class="section-title" for="count">抽几张</label>
+        <input id="count" type="number" min="1" max="54" step="1" value="5"></div>
+    </div>
+    <button id="draw" type="button">洗牌并抽 ✦</button>
+    <div class="meta" id="candidate">候选 52 张</div>
+    <details class="advanced" id="advanced">
+      <summary>⚙ 高级筛选 · 花色与点数</summary>
+      <div class="section"><div class="section-title">花色</div><div class="checks" id="suits">
+        <label><input type="checkbox" value="spades" checked> 黑桃 ♠</label>
+        <label><input type="checkbox" value="hearts" checked> 红桃 ♥</label>
+        <label><input type="checkbox" value="clubs" checked> 梅花 ♣</label>
+        <label><input type="checkbox" value="diamonds" checked> 方片 ♦</label>
+        <label><input id="jokers" type="checkbox"> 加入大王 / 小王</label>
+      </div></div>
+      <div class="section"><div class="section-title">点数</div><div class="checks" id="ranks"></div></div>
+    </details>
+    <p id="cardsNotice" class="error" role="status" aria-live="polite"></p>
+  </section>
+</main>
+<div id="cardsOverlay" class="cards-overlay" hidden>
+  <section class="cards-modal" role="dialog" aria-modal="true" aria-labelledby="cardsResultTitle">
+    <header class="cards-modal-head"><span aria-hidden="true">🃏</span><h2 id="cardsResultTitle">本次结果</h2>
+      <button id="cardsClose" type="button" aria-label="关闭结果">×</button></header>
+    <div id="cardsResultBody" class="cards-modal-body"></div>
+    <button id="cardsDone" class="cards-modal-done" type="button">收起结果</button>
+  </section>
+</div>
+<script src="../shared/random.js?v=2"></script>
+<script>
+const ALL_SUITS=['spades','hearts','clubs','diamonds'];const ALL_RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];const SUIT_META={spades:['♠','black'],hearts:['♥','red'],clubs:['♣','black'],diamonds:['♦','red']};
+function buildDeck(includeJokers=false){const deck=[];for(const suit of ALL_SUITS){const[symbol,color]=SUIT_META[suit];for(const rank of ALL_RANKS)deck.push({id:`${suit}-${rank}`,suit,rank,label:`${rank}${symbol}`,symbol,color})}if(includeJokers){deck.push({id:'joker-big',suit:'joker',rank:'Joker',label:'大王',symbol:'★',color:'joker'},{id:'joker-small',suit:'joker',rank:'Joker',label:'小王',symbol:'☆',color:'joker'})}return deck}
+function filterDeck(deck,options={}){const suits=options.suits||ALL_SUITS,ranks=options.ranks||ALL_RANKS,colors=options.colors||null,faceOnly=!!options.faceOnly;return deck.filter(card=>{if(card.suit==='joker')return !!options.includeJokers&&!faceOnly&&!colors; if(!suits.includes(card.suit)||!ranks.includes(card.rank))return false;if(colors&&!colors.includes(card.color))return false;if(faceOnly&&!['J','Q','K'].includes(card.rank))return false;return true})}
+function drawCards(options){const count=Number(options.count);if(!Number.isInteger(count)||count<1)throw new RangeError('抽牌数量必须是正整数');const deck=buildDeck(!!options.includeJokers);const candidates=filterDeck(deck,{...options,includeJokers:!!options.includeJokers});if(count>candidates.length)throw new RangeError(`候选不足：只有 ${candidates.length} 张，不能无放回抽 ${count} 张`);return XingyeRandom.sampleWithoutReplacement(candidates,count)}
+function quickSelection(mode){switch(mode){case'red':return{suits:['hearts','diamonds'],ranks:[...ALL_RANKS],includeJokers:false};case'black':return{suits:['spades','clubs'],ranks:[...ALL_RANKS],includeJokers:false};case'face':return{suits:[...ALL_SUITS],ranks:['J','Q','K'],includeJokers:false};default:return{suits:[...ALL_SUITS],ranks:[...ALL_RANKS],includeJokers:false}}}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+function cardsResultHtml(hand){
+  return `<p class="card-note">抽出 ${hand.length} 张 · 无放回</p>
+    <div class="cards">${hand.map(c=>`<div class="card ${c.color==='red'?'red':''}">
+      <div class="rank">${escapeHtml(c.rank)}</div>
+      <div class="suit" aria-label="${escapeHtml(c.label)}">${escapeHtml(c.symbol)}</div>
+      <div class="bottom">${escapeHtml(c.rank)}</div></div>`).join('')}</div>
+    <p class="card-note">${hand.map(c=>escapeHtml(c.label)).join(' · ')}</p>`;
+}
+if(typeof document!=='undefined'){
+  const rankBox=document.getElementById('ranks'),suitBox=document.getElementById('suits'),
+    jokers=document.getElementById('jokers'),candidate=document.getElementById('candidate'),
+    out=document.getElementById('output'),draw=document.getElementById('draw'),
+    count=document.getElementById('count'),preset=document.getElementById('deckPreset'),
+    advanced=document.getElementById('advanced'),notice=document.getElementById('cardsNotice'),
+    overlay=document.getElementById('cardsOverlay'),
+    close=document.getElementById('cardsClose'),done=document.getElementById('cardsDone');
+  rankBox.innerHTML=ALL_RANKS.map(r=>`<label><input type="checkbox" value="${r}" checked> ${r}</label>`).join('');
+  function current(){
+    return {
+      suits:[...suitBox.querySelectorAll('input[type=checkbox][value]:checked')].map(x=>x.value),
+      ranks:[...rankBox.querySelectorAll('input:checked')].map(x=>x.value),
+      includeJokers:jokers.checked
+    };
+  }
+  function refresh(){
+    const opts=current();
+    const n=filterDeck(buildDeck(opts.includeJokers),opts).length;
+    candidate.textContent=`候选 ${n} 张 · ${opts.suits.length} 种花色 · ${opts.ranks.length} 种点数`;
+  }
+  function applyQuick(mode){
+    const selection=quickSelection(mode);
+    if(mode==='jokers')selection.includeJokers=true;
+    [...suitBox.querySelectorAll('input[type=checkbox][value]')].forEach(
+      x=>x.checked=selection.suits.includes(x.value));
+    [...rankBox.querySelectorAll('input[type=checkbox]')].forEach(
+      x=>x.checked=selection.ranks.includes(x.value));
+    jokers.checked=selection.includeJokers;
+    refresh();
+  }
+  preset.addEventListener('change',()=>{
+    if(preset.value==='custom'){advanced.open=true;return;}
+    applyQuick(preset.value);
+  });
+  function markCustom(){preset.value='custom';refresh();}
+  suitBox.addEventListener('change',markCustom);
+  rankBox.addEventListener('change',markCustom);
+  jokers.addEventListener('change',markCustom);
+  const closeResult=()=>{overlay.hidden=true;draw.focus();};
+  close.addEventListener('click',closeResult);done.addEventListener('click',closeResult);
+  overlay.addEventListener('click',e=>{if(e.target===overlay)closeResult();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)closeResult();});
+  draw.addEventListener('click',()=>{
+    if(draw.disabled)return;
+    try{
+      const opts={...current(),count:count.value};
+      const hand=drawCards(opts);
+      draw.disabled=true;notice.textContent='';
+      out.innerHTML='<div class="shuffle" aria-label="正在洗牌"><div class="back"></div><div class="back"></div></div>';
+      setTimeout(()=>{
+        try{
+          out.innerHTML='<div class="shuffle" aria-label="牌堆"><div class="back"></div></div>';
+          document.getElementById('cardsResultBody').innerHTML=cardsResultHtml(hand);
+          const saved=globalThis.PlayHistory?.record(`扑克牌 ${hand.length} 张 → ${hand.map(c=>c.label).join(' · ')}`);
+          if(saved===false){
+            notice.textContent='本次记录未保存，请保留浏览器数据。';
+            document.getElementById('cardsResultBody').insertAdjacentHTML('beforeend',
+              '<p class="error" role="alert">⚠ 本次记录未保存，请保留浏览器数据。</p>');
+          }
+          overlay.hidden=false;close.focus();
+        }finally{draw.disabled=false;}
+      },760);
+    }catch(err){out.innerHTML='<div class="shuffle" aria-label="牌堆"><div class="back"></div></div>';notice.textContent=String(err.message);draw.disabled=false;}
+  });
+  refresh();
+}
+</script>
+</body>
+</html>

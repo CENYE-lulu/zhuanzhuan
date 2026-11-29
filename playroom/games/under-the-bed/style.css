@@ -1,0 +1,643 @@
+:root{
+  --bg:#171210; --panel:#241c17; --line:#3a2c23;
+  --empty:#2f2419; --soft:#6b4f33; --hard:#7d7168; --crack:#8d7a63; --perm:#120e0c;
+  --ladder:#5fa8d3; --ink:#f0e3d2; --dim:#a08d77; --accent:#e3b168;
+  --pad:12px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;
+  overflow:hidden; user-select:none; -webkit-user-select:none;
+  touch-action:manipulation;
+}
+.wrap{
+  /* Android 的浏览器工具栏会让 100dvh 和真实可见高度出现偏差；
+     viewport.js 用 visualViewport 高度校准，棋盘只占按钮剩下的空间。 */
+  height:var(--utb-viewport-height, 100dvh); min-height:0; max-height:100%;
+  overflow:hidden; display:flex; flex-direction:column; gap:8px;
+  padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + var(--pad))
+          calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + var(--pad));
+}
+.hud{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--dim);flex:0 0 auto}
+.hud .floor{font-weight:700;color:var(--accent)}
+.hud .dug{margin-left:auto}
+/* 碎片计数。用固定字宽避免数字变化时把 HUD 里其它项推来推去。 */
+.hud .shards{color:var(--accent);font-variant-numeric:tabular-nums}
+.newrun{
+  background:var(--panel);border:1px solid var(--line);color:var(--dim);
+  width:30px;height:30px;border-radius:9px;font-size:15px;cursor:pointer;
+  touch-action:manipulation;line-height:1
+}
+.hearts{display:flex;gap:2px;font-size:15px;line-height:1}
+.hearts span{filter:saturate(1.1)}
+.hearts span.empty{opacity:.28;filter:grayscale(1)}
+.back{
+  display:grid;place-items:center;width:32px;height:32px;border-radius:9px;
+  background:var(--panel);border:1px solid var(--line);color:var(--ink);
+  text-decoration:none;font-size:16px;line-height:1
+}
+.notice{
+  flex:0 0 auto;display:flex;align-items:center;gap:8px;
+  background:rgba(224,106,90,.16);border:1px solid rgba(224,106,90,.45);
+  color:#f0c8bf;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.35
+}
+.notice[hidden]{display:none}
+.notice span{flex:1}
+.notice button{
+  background:transparent;border:none;color:#f0c8bf;font-size:17px;
+  cursor:pointer;padding:0 4px;touch-action:manipulation;line-height:1
+}
+.boardwrap{
+  flex:1 1 auto;display:grid;place-items:center;min-height:0;
+  container-type:size;overflow:hidden;
+}
+.board{
+  display:grid;
+  grid-template-columns:repeat(15,minmax(0,1fr));
+  grid-template-rows:repeat(15,minmax(0,1fr));
+  gap:1px;
+  width:min(100%, calc(100dvh - 310px)); aspect-ratio:1/1;
+  background:var(--line); border:2px solid var(--line); border-radius:10px; overflow:hidden;
+}
+@supports (width: 1cqh){
+  .board{width:min(100cqw,100cqh);height:min(100cqw,100cqh);aspect-ratio:auto}
+}
+.cell{
+  position:relative;min-width:0;min-height:0;overflow:hidden;
+  background:var(--empty)
+}
+/* 地形不只靠明暗区分：空地 / 松土 / 硬土 / 永久墙各有独立纹理语言。 */
+.cell.soft{
+  background:
+    radial-gradient(circle at 28% 34%,rgba(244,208,150,.13) 0 7%,transparent 8%),
+    radial-gradient(circle at 72% 68%,rgba(55,34,20,.18) 0 6%,transparent 7%),
+    var(--soft)
+}
+.cell.hard{
+  background:
+    linear-gradient(135deg,transparent 0 43%,rgba(255,255,255,.10) 44% 48%,transparent 49% 100%),
+    linear-gradient(45deg,rgba(30,28,27,.18) 0 12%,transparent 13% 100%),
+    var(--hard)
+}
+.cell.crack{
+  background:
+    linear-gradient(28deg,transparent 0 43%,rgba(38,25,17,.9) 44% 48%,transparent 49%),
+    linear-gradient(145deg,transparent 0 53%,rgba(238,206,159,.24) 54% 58%,transparent 59%),
+    var(--hard)
+}
+.cell.perm{
+  background:
+    repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 2px,transparent 2px 6px),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 2px,transparent 2px 7px),
+    var(--perm);
+  box-shadow:inset 0 0 0 1px #070605
+}
+.cell.ladder{background:var(--ladder)}
+/* 强化拾取物 */
+.cell.perkdrop{background:transparent;border-radius:0;box-shadow:none}
+.cell.perkdrop::before{
+  content:"✦";position:absolute;inset:18%;display:grid;place-items:center;
+  border-radius:50%;background:#6e5e9a;color:#efe8ff;
+  box-shadow:0 0 0 2px #a495d6;font-size:12px;line-height:1
+}
+/* 感知类强化标出的位置（寻梯粉 / 藏宝嗅觉），即使还没探索到也给方向感 */
+.cell.sensed{box-shadow:inset 0 0 0 2px rgba(143,214,148,.8)}
+.cell.me{z-index:1}
+.player-marker{
+  position:absolute;inset:23%;z-index:5;border-radius:50%;
+  background:#f0c56f;
+  box-shadow:
+    inset 0 0 0 2px rgba(255,246,216,.88),
+    0 0 0 2px rgba(227,177,104,.26),
+    0 2px 5px rgba(0,0,0,.34);
+  pointer-events:none
+}
+.player-marker.hurt{
+  background:#e06a5a;
+  box-shadow:inset 0 0 0 2px rgba(255,224,216,.9),0 0 0 2px rgba(224,106,90,.32);
+  animation:hurt .28s ease-out
+}
+@keyframes hurt{from{transform:scale(1.28)}to{transform:scale(1)}}
+/* 四种怪：碰撞仍占 1 格，但“身体”只画在格子里面，不能再全员方块人。 */
+.cell.mob{
+  border-radius:0;background:transparent;box-shadow:none;
+}
+.cell.mob::before,.cell.mob::after{
+  content:"";position:absolute;pointer-events:none
+}
+/* 甲虫：椭圆硬壳 + 中缝 */
+.cell.mob.beetle::before{
+  left:22%;right:22%;top:18%;bottom:18%;
+  border-radius:48% 48% 42% 42%;
+  background:linear-gradient(90deg,#755326 0 46%,#3f2d19 47% 53%,#8f6b35 54% 100%);
+  box-shadow:inset 0 0 0 2px #b58a4d
+}
+.cell.mob.beetle::after{
+  left:15%;right:15%;top:45%;height:2px;background:#4b351d;
+  box-shadow:0 -6px 0 -1px #4b351d,0 6px 0 -1px #4b351d
+}
+/* 甲虫王：更厚的甲壳 + 金色冠边。 */
+.cell.mob.boss-beetle-king::before{
+  left:13%;right:13%;top:10%;bottom:10%;
+  border-radius:46% 46% 40% 40%;
+  background:linear-gradient(90deg,#9b6927 0 46%,#4a2d15 47% 53%,#bd8735 54% 100%);
+  box-shadow:inset 0 0 0 3px #e0b357,0 -3px 0 -1px #f1cf74
+}
+.cell.mob.boss-beetle-king::after{
+  left:17%;right:17%;top:18%;height:5px;
+  border-top:3px solid #f1cf74;border-left:3px solid #f1cf74;border-right:3px solid #f1cf74;
+  border-radius:5px 5px 0 0
+}
+
+/* 大鬼魂：比普通鬼魂更大、更冷，轮廓外有一层淡淡灵光。 */
+.cell.mob.boss-great-ghost::before{
+  left:10%;right:10%;top:7%;bottom:7%;
+  border-radius:50% 50% 35% 35%;
+  background:linear-gradient(#d8efff,#8ebbd4);
+  clip-path:polygon(0 0,100% 0,100% 78%,84% 66%,67% 88%,50% 67%,30% 90%,0 72%);
+  box-shadow:inset 0 0 0 3px rgba(233,248,255,.85),0 0 8px rgba(157,211,238,.45)
+}
+.cell.mob.boss-great-ghost::after{
+  left:34%;top:36%;width:7%;height:7%;border-radius:50%;
+  background:#274052;box-shadow:18px 0 0 #274052
+}
+/* 影子：更小、更淡，避免和本体混淆。 */
+.cell.mob.ghost-shadow{opacity:.62}
+.cell.mob.ghost-shadow::before{
+  left:27%;right:27%;top:22%;bottom:22%;
+  border-radius:50% 50% 38% 38%;
+  background:rgba(157,196,220,.75);
+  clip-path:polygon(0 0,100% 0,100% 82%,78% 67%,55% 88%,30% 70%,0 80%)
+}
+.cell.mob.ghost-shadow::after{display:none}
+
+/* 鼹鼠王：圆厚土色身体 + 两只亮爪，和甲虫/鬼魂分开。 */
+.cell.mob.boss-mole-king::before{
+  left:12%;right:12%;top:16%;bottom:10%;
+  border-radius:48% 48% 42% 42%;
+  background:radial-gradient(circle at 50% 38%,#b58a5d 0 28%,#76543b 30% 100%);
+  box-shadow:inset 0 0 0 3px #d4ad77
+}
+.cell.mob.boss-mole-king::after{
+  left:18%;right:18%;bottom:8%;height:7px;
+  border-left:6px solid #e0c18f;border-right:6px solid #e0c18f;
+  border-radius:50%
+}
+/* 鼹鼠王临时危险区：全部只是 class，不改变 tiles。 */
+.cell.mole-rise{
+  box-shadow:inset 0 0 0 2px #d6a05f,inset 0 0 14px rgba(166,111,57,.38);
+  animation:moleWarn .28s steps(2) infinite alternate
+}
+.cell.mole-rock{
+  box-shadow:inset 0 0 0 2px #c7c2b8,inset 0 0 14px rgba(208,203,194,.28);
+  animation:moleWarn .22s steps(2) infinite alternate
+}
+.cell.mole-pit::after{
+  content:"";position:absolute;inset:27%;border-radius:50%;
+  background:#3b2a20;box-shadow:inset 0 0 0 2px #6b4a34;pointer-events:none
+}
+@keyframes moleWarn{from{filter:brightness(.9)}to{filter:brightness(1.28)}}
+
+/* 老鼠：小灰身 + 尾巴，轮廓和甲虫完全不同 */
+.cell.mob.rat::before{
+  left:22%;right:18%;top:28%;bottom:22%;
+  border-radius:55% 48% 45% 55%;
+  background:#a69e96;box-shadow:inset 0 0 0 2px #726b65
+}
+.cell.mob.rat::after{
+  width:42%;height:42%;right:2%;bottom:4%;
+  border-right:2px solid #b8aaa0;border-bottom:2px solid #b8aaa0;
+  border-radius:0 0 70% 0;transform:rotate(18deg)
+}
+/* 蜘蛛：圆腹 + 八腿的斜线感 */
+.cell.mob.spider::before{
+  left:29%;right:29%;top:25%;bottom:25%;
+  border-radius:50%;background:#735181;
+  box-shadow:inset 0 0 0 2px #ae8abd
+}
+.cell.mob.spider::after{
+  inset:12%;
+  background:
+    linear-gradient(35deg,transparent 45%,#5a3d66 46% 51%,transparent 52%),
+    linear-gradient(-35deg,transparent 45%,#5a3d66 46% 51%,transparent 52%),
+    linear-gradient(70deg,transparent 47%,#5a3d66 48% 51%,transparent 52%),
+    linear-gradient(-70deg,transparent 47%,#5a3d66 48% 51%,transparent 52%)
+}
+/* 鬼魂：水滴/布片轮廓 + 两只眼睛；绝不能和商人共用“蓝方块”语言 */
+.cell.mob.ghost::before{
+  left:20%;right:20%;top:14%;bottom:14%;
+  border-radius:50% 50% 38% 38%;
+  background:linear-gradient(#a9d4ee,#6f9cbb);
+  clip-path:polygon(0 0,100% 0,100% 82%,82% 68%,65% 88%,48% 68%,28% 88%,0 72%);
+  box-shadow:inset 0 0 0 2px rgba(220,242,255,.75)
+}
+.cell.mob.ghost::after{
+  left:35%;top:39%;width:6%;height:6%;border-radius:50%;
+  background:#274052;box-shadow:16px 0 0 #274052
+}
+/* 墙里的鬼魂：只有戴幽灵灯才画得出来，画成半透明表示「它在墙里」 */
+.cell.mob.ghost.inwall{opacity:.5}
+.cell.mob.projectile::before{
+  inset:30%;border-radius:50%;background:#d8d2c4;
+  box-shadow:0 0 0 1px rgba(255,255,255,.45)
+}
+/* 前摇：只给实体轮廓加警示环，不把整格涂成橙方块 */
+.cell.mob.windup{animation:tele .2s steps(2) infinite alternate}
+.cell.mob.windup::before{outline:2px solid #f0b27a;outline-offset:1px}
+@keyframes tele{from{filter:brightness(.82)}to{filter:brightness(1.25)}}
+.cell.mob.notice::before{outline:2px solid #d6be79;outline-offset:1px}
+.cell.mob.stunned::before{outline:3px solid #f2df7c;outline-offset:1px;filter:brightness(1.35)}
+.cell.boss-danger{
+  box-shadow:inset 0 0 0 2px rgba(232,112,72,.78),inset 0 0 12px rgba(232,112,72,.20);
+  animation:bossDanger .28s steps(2) infinite alternate
+}
+@keyframes bossDanger{from{filter:brightness(.9)}to{filter:brightness(1.22)}}
+/* 逃跑中的老鼠：压暗，表示它已经不想打了 */
+.cell.mob.flee{opacity:.6}
+
+/* 第 5 层休息点 / 事件占位（T10 才有内容） */
+.cell.rest{background:#7fb08a;border-radius:30%;box-shadow:inset 0 0 0 2px #a8d4b2}
+.cell.rest.used{background:#4a5c4e;box-shadow:inset 0 0 0 2px #63755f}
+.cell.eventspot{background:#8a7fb0;border-radius:26%;box-shadow:inset 0 0 0 2px #b0a4d6}
+.cell.swing{box-shadow:inset 0 0 0 3px rgba(240,227,210,.85)}
+/* 道具范围预览。会被清掉的格亮起；范围内但打不动的（永久障碍）刻意不亮，
+   否则会误导成「这堵墙也会炸开」。 */
+.cell.preview{box-shadow:inset 0 0 0 2px rgba(120,200,255,.85);filter:brightness(1.35)}
+.cell.preview-blocked{box-shadow:inset 0 0 0 2px rgba(224,106,90,.7)}
+/* 落点在已挖开的空地上：只描一圈很淡的边，方便瞄准，但不会被当成「会炸出东西」 */
+.cell.preview-idle{box-shadow:inset 0 0 0 1px rgba(120,200,255,.28)}
+/* 从没看见过 */
+.cell.unknown{background:#0b0908}
+/* 已探索但当前不在视野内：保留暗色记忆态 */
+.cell.memo{filter:brightness(.62) saturate(.75)}
+.cell.memo.ladder{filter:brightness(.85)}
+/* ctxbar 高度固定：下一层按钮出现时覆盖提示条，而不是把棋盘往上挤。 */
+.ctxbar{
+  position:relative;z-index:2;flex:0 0 38px;
+  height:38px;min-height:38px;
+  display:flex;align-items:flex-start;justify-content:center;
+  padding-top:2px
+}
+.tip{
+  margin:0;height:30px;min-height:30px;width:min(100%,460px);
+  display:flex;align-items:center;justify-content:center;
+  padding:6px 10px;text-align:center;font-size:12.5px;line-height:1.3;
+  color:var(--ink);background:rgba(36,28,23,.94);
+  border:1px solid var(--line);border-radius:10px;
+  overflow:hidden
+}
+.descend{
+  position:absolute;left:50%;top:2px;transform:translateX(-50%);
+  background:var(--accent);color:#1a1410;border:none;border-radius:999px;
+  padding:8px 22px;font-size:15px;font-weight:700;cursor:pointer;
+  touch-action:manipulation;box-shadow:0 2px 10px rgba(227,177,104,.3)
+}
+.descend[hidden]{display:none}
+.descend:active{transform:translate(-50%,1px)}
+.overlay{
+  position:fixed;inset:0;display:grid;place-items:center;
+  background:rgba(12,9,8,.82);z-index:10
+}
+.overlay[hidden]{display:none}
+.overlay .card{
+  background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:26px 30px;text-align:center;max-width:78vw
+}
+.overlay .big{font-size:44px;margin-bottom:6px}
+.overlay h2{margin:0 0 6px;font-size:19px}
+.overlay p{margin:0 0 18px;font-size:13px;color:var(--dim)}
+.overlay .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.overlay button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.overlay button{
+  background:var(--accent);color:#1a1410;border:none;border-radius:999px;
+  padding:11px 30px;font-size:15px;font-weight:700;cursor:pointer;touch-action:manipulation
+}
+/* 装备条：三个槽恒定在位（空槽也占位），高度固定 ——
+   捡到装备换上去时，行高不变，棋盘不会因此跳动。 */
+.gearbar{
+  flex:0 0 auto;display:flex;gap:5px;justify-content:center;
+  padding:1px 2px;height:24px;align-items:center;overflow:hidden
+}
+.gear{
+  display:flex;align-items:center;gap:3px;flex:0 1 auto;min-width:0;
+  background:var(--panel);border:1px solid var(--line);border-radius:7px;
+  padding:3px 7px;font-size:12px;line-height:1;color:var(--ink);white-space:nowrap
+}
+.gear .gear-name{overflow:hidden;text-overflow:ellipsis}
+.gear.empty{opacity:.4}
+.gear.just-swapped{border-color:var(--accent);color:var(--accent)}
+
+/* 换装对比卡：左右两栏固定等宽，两边内容长短不同也不会让卡片抖动 */
+.overlay .compare{
+  display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;
+  margin:0 0 14px
+}
+.overlay .side{
+  background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;
+  padding:10px 8px;min-width:0
+}
+.overlay .side.new{border-color:var(--accent)}
+.overlay .side-label{font-size:11px;color:var(--dim);margin-bottom:4px}
+.overlay .side-icon{font-size:26px;line-height:1.1}
+.overlay .side-name{font-size:14px;font-weight:700;margin-top:3px}
+.overlay .side-desc{font-size:11px;color:var(--dim);margin-top:4px;min-height:26px}
+.overlay .arrow{color:var(--dim);font-size:16px}
+
+/* Boss 击败后的回家出口：温暖的门形光框，不和蓝色梯子混淆。 */
+.cell.home-exit{
+  background:radial-gradient(circle,#49351f 0 35%,#251a12 65% 100%);
+  box-shadow:inset 0 0 0 2px #e6b968,inset 0 0 14px rgba(230,185,104,.28)
+}
+.cell.home-exit::before{
+  content:"";position:absolute;left:29%;right:29%;top:18%;bottom:18%;
+  border:3px solid #f0ca7b;border-bottom-width:5px;border-radius:8px 8px 2px 2px;
+  box-shadow:0 0 7px rgba(240,202,123,.5)
+}
+
+/* 宝箱：未开 / 已开（resolved）。已开的压暗，仍留在原地当路标 */
+.cell.chest{
+  background:#8a5f25;border-radius:18%;
+  box-shadow:inset 0 0 0 2px #c9963f
+}
+.cell.chest.opened{background:#4d4031;box-shadow:inset 0 0 0 2px #6d5b45}
+/* 真宝箱不用 emoji：画成金色箱盖 + 箱身，和“破箱子事件”彻底分家。 */
+.cell.chest::before{
+  content:"";position:absolute;left:22%;right:22%;top:27%;height:26%;
+  border:1px solid #f0c66f;border-radius:4px 4px 2px 2px;
+  background:linear-gradient(#dca84d,#b47729);
+  box-shadow:inset 0 -2px 0 rgba(82,47,15,.35);
+  pointer-events:none
+}
+.cell.chest::after{
+  content:"";position:absolute;left:24%;right:24%;top:49%;bottom:23%;
+  border:1px solid #e8bd68;border-radius:2px 2px 4px 4px;
+  background:
+    linear-gradient(90deg,transparent 43%,#5e4121 44% 56%,transparent 57%),
+    linear-gradient(#b77b2e,#8f5c23);
+  pointer-events:none
+}
+.cell.chest.opened::before{opacity:.42;transform:translateY(-12%) rotate(-8deg)}
+.cell.chest.opened::after{opacity:.5}
+
+/* 地上的装备掉落物 */
+.cell.equipdrop{background:transparent;border-radius:0;box-shadow:none}
+.cell.equipdrop::before{
+  content:"◆";position:absolute;inset:20%;display:grid;place-items:center;
+  border-radius:7px;background:#8d6d32;color:#f0cf82;
+  box-shadow:0 0 0 2px #d8bb72;font-size:10px;line-height:1
+}
+
+/* build 条：横向滚动，不允许把 HUD 或棋盘挤走 */
+/* build 条也预留固定高度：捡到第一个强化时不能让棋盘突然缩一圈。 */
+.buildbar{
+  flex:0 0 26px;height:26px;display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;
+  padding:1px 2px;min-height:26px;max-height:26px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch
+}
+.buildbar::-webkit-scrollbar{display:none}
+.buildbar:empty{height:26px;min-height:26px;max-height:26px;padding:1px 2px}
+.perk{
+  display:flex;align-items:center;gap:3px;flex:0 0 auto;
+  background:var(--panel);border:1px solid var(--line);border-radius:7px;
+  padding:3px 7px;font-size:12px;line-height:1;color:var(--ink)
+}
+.perk .lv{color:var(--accent);font-variant-numeric:tabular-nums}
+.perk.maxed .lv{color:#8fd694}
+.itembar{
+  flex:0 0 40px;height:40px;min-height:40px;
+  display:flex;justify-content:flex-start;align-items:center;gap:6px;
+  overflow-x:auto;overflow-y:hidden;padding:2px 2px;margin-bottom:2px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch
+}
+.itembar::-webkit-scrollbar{display:none}
+.tool-chip{
+  flex:0 0 auto;height:34px;min-width:72px;
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px;
+  padding:5px 8px;
+  background:var(--panel);border:1px solid var(--line);color:var(--ink);
+  border-radius:10px;font-size:11px;line-height:1;
+  touch-action:manipulation;cursor:pointer
+}
+.tool-chip .tool-icon{font-size:15px}
+.tool-chip .tool-name{max-width:48px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tool-chip .tool-count{color:var(--dim);font-variant-numeric:tabular-nums}
+.tool-chip.selected{
+  border-color:var(--accent);
+  box-shadow:inset 0 0 0 1px rgba(227,177,104,.35);
+  color:var(--accent)
+}
+.tool-chip.empty{opacity:.34}
+.tool-chip:disabled{cursor:default}
+.tool-chip:not(:disabled):active{background:var(--accent);color:#1a1410}
+.pad{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex:0 0 auto}
+.dpad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px);gap:12px}
+.key,.act{
+  background:var(--panel);border:1px solid var(--line);color:var(--ink);
+  border-radius:14px;font-size:20px;display:grid;place-items:center;
+  touch-action:manipulation;cursor:pointer
+}
+.key:active,.act:active{background:var(--accent);color:#1a1410}
+.key.up{grid-area:1/2}.key.left{grid-area:2/1}.key.right{grid-area:2/3}.key.down{grid-area:3/2}
+.acts{display:flex;gap:12px}
+.act{width:64px;height:64px;border-radius:50%;font-size:24px}
+
+/* T10 · 六类事件。颜色只做辨识，不做闪屏 / 剧烈抖动。 */
+.cell.eventspot.broken-box{
+  background:#66513d;border-radius:8%;
+  box-shadow:inset 0 0 0 1px #8e7358
+}
+.cell.eventspot.shiny-dirt{background:#9b8d52;box-shadow:inset 0 0 0 2px #d8c96c}
+.cell.eventspot.shrine{background:#8376b4}
+.cell.eventspot.abandoned-pack{background:#7b6659}
+.cell.eventspot.ghost-merchant{
+  background:transparent;border-radius:0;box-shadow:none
+}
+.cell.eventspot.ghost-merchant::before{
+  content:"";position:absolute;left:14%;right:14%;top:24%;bottom:14%;
+  border-radius:5px 5px 3px 3px;
+  background:
+    linear-gradient(90deg,#d9c58b 0 20%,#7aa4a6 20% 40%,#d9c58b 40% 60%,#7aa4a6 60% 80%,#d9c58b 80%) top/100% 28% no-repeat,
+    linear-gradient(#456b6d,#2f5052);
+  border:1px solid #b7d1cf;
+  box-shadow:0 0 0 1px rgba(25,45,47,.55)
+}
+.cell.eventspot.odd-hole{background:#5f557a;border-radius:50%}
+.cell.eventspot.used{filter:brightness(.55) saturate(.6)}
+.event-card{width:min(330px,82vw)}
+.event-options{display:grid;gap:8px;margin:10px 0 14px}
+.event-options button{width:100%;padding:10px 12px;border-radius:12px;text-align:left}
+.event-options button[disabled]{opacity:.45;cursor:not-allowed}
+
+/* 事件进入视野即有明确图标；不用闪烁 / 抖动制造注意力。 */
+.cell.eventspot::after{
+  position:absolute;inset:0;display:grid;place-items:center;
+  text-align:center;font-size:13px;line-height:1;
+  font-family:"Segoe UI Emoji","Apple Color Emoji",sans-serif;
+  pointer-events:none
+}
+.cell.eventspot.broken-box::after{
+  content:"╳";inset:22%;border:1px solid #a98c69;border-radius:2px;
+  background:
+    linear-gradient(35deg,transparent 44%,#8f7354 45% 55%,transparent 56%),
+    linear-gradient(-35deg,transparent 44%,#8f7354 45% 55%,transparent 56%),
+    #725b43;
+  color:#d4ba92;font-family:system-ui,sans-serif;font-size:9px;font-weight:800;
+  transform:rotate(-7deg)
+}
+.cell.eventspot.shiny-dirt::after{content:"✨"}
+.cell.eventspot.shrine::after{content:"⛩"}
+.cell.eventspot.abandoned-pack::after{content:"🎒"}
+.cell.eventspot.ghost-merchant::after{
+  content:"¤";inset:auto 31% 20% 31%;height:26%;
+  border-radius:50%;background:#b9dde0;color:#35595b;
+  font-family:system-ui,sans-serif;font-size:8px;font-weight:900;
+  box-shadow:0 0 0 1px #d7eef0
+}
+.cell.eventspot.odd-hole::after{content:"◌"}
+
+@media (max-height:720px){
+  .wrap{gap:5px}
+  .gearbar{height:22px}
+  .buildbar{flex-basis:22px;height:22px;min-height:22px;max-height:22px}
+  .tool-chip{height:32px;min-width:64px;padding:4px 6px}
+  .dpad{grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px)}
+  .act{width:58px;height:58px}
+}
+
+@media (max-width:430px){
+  .tool-chip{min-width:66px;padding:5px 6px}
+  .tool-chip .tool-name{max-width:38px}
+}
+
+.gameover-face{
+  font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  font-size:34px;letter-spacing:1px
+}
+
+/* 通关不是“另一种死亡”：结算卡明确换成暖金胜利态。 */
+#gameover.victory{background:rgba(24,16,8,.70)}
+.ending-card.victory{
+  border-color:#d8a957;
+  background:
+    radial-gradient(circle at 50% 0,rgba(238,190,103,.18),transparent 48%),
+    #2a2017;
+  box-shadow:0 0 0 1px rgba(241,194,109,.12),0 18px 50px rgba(0,0,0,.36)
+}
+.ending-card.victory .gameover-face{
+  color:#f2c66f;
+  text-shadow:0 0 14px rgba(242,198,111,.32)
+}
+.ending-card.victory h2{color:#f4d392}
+.ending-card.victory #gameover-detail{color:#d8bd8e}
+.ending-card.victory #restart{
+  background:#efb95e;color:#2b1d0d;
+  box-shadow:0 5px 0 #a87530
+}
+
+
+/* T12 · 收藏 / 解锁。全部是轻量卡片，不改棋盘布局。 */
+.meta-open,.newrun{
+  min-width:34px;height:30px;border:1px solid var(--line);background:var(--panel);
+  color:var(--ink);border-radius:9px;touch-action:manipulation;cursor:pointer
+}
+.ending-settlement{margin-top:-8px!important;color:var(--accent)!important}
+.meta-card{width:min(430px,92vw);padding:18px!important;text-align:left!important}
+.meta-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.meta-head h2{margin:0 0 4px}
+.meta-head p{margin:0!important}
+.meta-scroll{max-height:min(68vh,560px);overflow:auto;padding-right:3px}
+.meta-scroll h3{font-size:13px;color:var(--accent);margin:16px 0 7px}
+.meta-list{display:grid;gap:6px}
+.meta-category{font-size:11px;color:var(--dim);margin-top:5px;text-transform:uppercase}
+.meta-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:7px 8px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025);
+  font-size:12px
+}
+.meta-row button{padding:6px 11px;font-size:11px}
+.meta-row button:disabled{opacity:.45}
+.meta-codex{font-size:12px;line-height:1.7;color:var(--dim);padding-bottom:4px}
+.meta-history{display:grid;gap:6px}
+.history-row{
+  display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:start;
+  padding:7px 8px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025);
+  font-size:12px;line-height:1.45
+}
+.history-time{color:var(--accent);font-variant-numeric:tabular-nums}
+.history-text{color:var(--ink)}
+.history-empty{font-size:12px;line-height:1.6;color:var(--dim);padding:4px 2px}
+
+
+/* 四类外观只改表现，不进入任何规则数值。 */
+body[data-character="moss"] .player-marker{background:#8fbd83}
+body[data-character="amber"] .player-marker{background:#dc9f55}
+body[data-gamepad="leaf"] .key,body[data-gamepad="leaf"] .act{border-color:#789e72}
+body[data-gamepad="moon"] .key,body[data-gamepad="moon"] .act{border-color:#9caad0}
+body[data-shovel="brass"] #use{box-shadow:inset 0 0 0 2px #b78b45}
+body[data-shovel="silver"] #use{box-shadow:inset 0 0 0 2px #c9ced8}
+body[data-decoration="star"] .hud::after{content:"✦";color:var(--accent);font-size:12px}
+body[data-decoration="mushroom"] .hud::after{content:"🍄";font-size:12px}
+
+
+/* T13 · 分层氛围：只换柔和色温，不闪屏、不抖屏。 */
+body[data-depth="cellar"]{
+  --bg:#171210;--panel:#241c17;--line:#3a2c23;--empty:#2f2419;--accent:#e3b168
+}
+body[data-depth="deep"]{
+  --bg:#121514;--panel:#1d2521;--line:#304036;--empty:#26352d;--accent:#b7c982
+}
+body[data-depth="glow"]{
+  --bg:#10151a;--panel:#18232a;--line:#2b4551;--empty:#20343d;--accent:#91d7c6
+}
+body[data-depth="glow"] .boardwrap{
+  background:radial-gradient(circle at 50% 45%,rgba(111,205,190,.08),transparent 60%);
+  border-radius:18px
+}
+/* 真机竖屏：优先让方向键、攻击和使用键全部留在可见区域内。
+   棋盘是唯一可以弹性缩小的主体；触控键绝不被它挤出屏幕。 */
+@media (max-width:600px){
+  .wrap{gap:5px;
+    padding:calc(env(safe-area-inset-top) + 5px) calc(env(safe-area-inset-right) + 8px)
+      calc(env(safe-area-inset-bottom) + 5px) calc(env(safe-area-inset-left) + 8px)}
+  .boardwrap{flex:1 1 0;min-height:0;overflow:hidden}
+  .board{max-width:100%;max-height:100%}
+  .hud{gap:clamp(3px,1.25vw,8px);font-size:12px;min-width:0}
+  .hearts{font-size:13px;gap:1px;min-width:0}
+  .back,.newrun,.meta-open{flex:0 0 auto;min-width:36px;width:36px;height:36px}
+  .hud .dug{margin-left:auto}
+  .ctxbar{flex-basis:34px;height:34px;min-height:34px}
+  .tip{height:29px;min-height:29px}
+  .gearbar{height:22px}
+  .buildbar,.buildbar:empty{flex-basis:22px;height:22px;min-height:22px;max-height:22px}
+  .itembar{flex-basis:38px;height:38px;min-height:38px;margin-bottom:0}
+  .pad{flex:0 0 auto;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+  .dpad{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);gap:5px;
+    flex:0 0 auto}
+  .key{width:48px;height:48px;border-radius:12px;font-size:19px}
+  .acts{align-self:center;gap:8px;flex:0 0 auto}
+  .act{width:50px;height:50px;font-size:21px}
+}
+@media (max-width:600px) and (max-height:740px){
+  .wrap{gap:3px}
+  .ctxbar{flex-basis:31px;height:31px;min-height:31px}
+  .tip{height:27px;min-height:27px;font-size:11.5px}
+  .gearbar{height:20px}
+  .buildbar,.buildbar:empty{flex-basis:20px;height:20px;min-height:20px;max-height:20px}
+  .itembar{flex-basis:36px;height:36px;min-height:36px}
+  .dpad{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px);gap:4px}
+  .key{width:44px;height:44px}
+  .acts{gap:6px}
+  .act{width:46px;height:46px}
+}
+@media (max-width:340px){
+  .hud{gap:3px;font-size:11px}
+  .hearts{font-size:11px}
+  .dpad{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px);gap:4px}
+  .key{width:44px;height:44px}
+  .act{width:46px;height:46px}
+  .acts{gap:6px}
+}
+
+.meta-setting{margin-top:14px}

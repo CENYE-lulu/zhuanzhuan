@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eef6ed">
+<title>扭蛋机｜星叶小游戏屋</title>
+<style>
+:root{--bg:#f4efe2;--mint:#b9d8c1;--green:#315c45;--green2:#3f6f54;--ink:#2f3a33;--muted:#6f786f;--pink:#f3b7c8;--blue:#b8d8ee;--yellow:#f2df7b;--gold:#c5a45f;--gold-soft:#e0c887;--paper:#fffdf7;--danger:#a34a4a;--line:rgba(49,92,69,.16);--serif:"Noto Serif SC",ui-serif,"Songti SC",serif}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{min-height:100vh;color:var(--ink);font-family:var(--serif);padding:18px;
+  background:radial-gradient(circle at 14% 8%,rgba(243,183,200,.28),transparent 30%),radial-gradient(circle at 86% 90%,rgba(184,216,238,.28),transparent 32%),linear-gradient(180deg,#fff9ef,#eef6ed)}
+.app{width:min(1040px,100%);margin:0 auto}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin-bottom:5px}
+.nav a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;
+  border:1px solid var(--line);border-radius:999px;padding:8px 13px;background:#fffdf7;
+  box-shadow:0 5px 14px rgba(49,92,69,.08);color:var(--green);text-decoration:none;
+  font-size:13px;font-weight:800;white-space:nowrap}
+.nav a:hover{border-color:var(--green2);background:#f1f8ee}
+.nav a:focus-visible,.nav .xy-journal-btn:focus-visible,.cap:focus-visible{
+  outline:2px solid var(--green2);outline-offset:2px}
+.nav .xy-journal-btn{position:static;inset:auto;z-index:auto;min-height:42px;
+  padding:8px 13px;border-radius:999px;white-space:nowrap;box-shadow:0 5px 14px rgba(49,92,69,.08);
+  font:800 13px var(--serif)}
+.hero{text-align:center;padding:6px 0 4px}
+.hero h1{font-size:clamp(32px,7vw,52px);margin:0;letter-spacing:.06em;color:#2b4d3a}
+.hero .sub{color:var(--muted);font-size:13px;margin:8px auto 0;max-width:32ch;line-height:1.6}
+.panel{margin-top:12px;background:rgba(255,255,255,.82);border:1px solid var(--line);border-radius:26px;padding:18px;box-shadow:0 22px 60px rgba(64,83,65,.14)}
+button,input,textarea{font:inherit}button{cursor:pointer}
+
+.scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:20px;margin-top:14px;align-items:start}
+
+/* machine (kept) */
+.machine-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+.machine{position:relative;width:100%;max-width:300px;min-height:340px;border-radius:26px;background:linear-gradient(180deg,#eaf6ef,#dcebdd);border:1px solid #c7dfcd;overflow:hidden;padding:18px}
+.hopper{position:relative;width:min(200px,52vw);aspect-ratio:1;margin:0 auto;border-radius:48% 48% 44% 44%;background:radial-gradient(circle at 32% 23%,rgba(255,255,255,.88),rgba(255,255,255,.34) 28%,rgba(185,216,193,.42) 65%,rgba(49,92,69,.12));border:5px solid rgba(255,255,255,.75);box-shadow:inset 0 -20px 45px rgba(49,92,69,.10),0 12px 28px rgba(49,92,69,.12)}
+.capsule{position:absolute;width:22%;height:15.5%;border-radius:999px;border:2px solid rgba(255,255,255,.75);box-shadow:0 5px 10px rgba(70,80,70,.12);transform:rotate(var(--r,0deg));background:linear-gradient(180deg,var(--c) 0 49%,#fffdf5 50% 100%)}
+.c1{left:11%;top:20%;--c:var(--pink);--r:-18deg}.c2{left:37%;top:11%;--c:var(--blue);--r:12deg}.c3{right:11%;top:26%;--c:var(--yellow);--r:22deg}.c4{left:19%;top:46%;--c:#b7d8ef;--r:8deg}.c5{left:47%;top:39%;--c:#f1b5c7;--r:-10deg}.c6{right:15%;top:57%;--c:#c8dda8;--r:16deg}.c7{left:10%;bottom:16%;--c:#f1dc79;--r:18deg}.c8{left:40%;bottom:13%;--c:#c8b8e8;--r:-15deg}.c9{right:12%;bottom:17%;--c:#f0b8a6;--r:5deg}
+.machine-base{width:228px;height:116px;margin:-8px auto 0;border-radius:22px 22px 30px 30px;background:linear-gradient(145deg,#fff7df,#f0e0b9);border:1px solid #dbc89d;position:relative;box-shadow:0 12px 20px rgba(73,67,48,.10)}
+.brand{position:absolute;left:16px;top:14px;font-size:11px;color:var(--green);font-weight:900;letter-spacing:.08em}
+.knob{position:absolute;left:50%;top:36px;transform:translateX(-50%);width:66px;height:66px;border-radius:50%;border:8px solid #d4bd83;background:radial-gradient(circle at 35% 30%,#fff4c7,#e5c36f);color:var(--green);font-size:24px;font-weight:900;box-shadow:0 6px 0 #b79652}
+.knob:disabled{opacity:.55;cursor:not-allowed}
+.chute{position:absolute;right:16px;bottom:15px;width:52px;height:38px;border-radius:10px;background:#6b8f73;border:5px solid #315c45}
+.tray{position:absolute;right:8px;bottom:2px;width:84px;height:18px;border-radius:999px;background:#315c45}
+.result-capsule{position:absolute;right:30px;top:212px;width:52px;height:38px;border-radius:999px;opacity:0;background:linear-gradient(180deg,var(--pink) 0 49%,#fffdf5 50%);border:2px solid white;box-shadow:0 8px 14px rgba(49,92,69,.18);z-index:3}
+.result-capsule.dropping{opacity:1;animation:capsuleDrop .68s cubic-bezier(.22,.8,.25,1) both}
+.result-capsule.opening{animation:capsuleOpen .42s ease both}
+.machine.running .hopper{animation:hopperShake .62s ease-in-out both}
+.machine.running .capsule{animation:hopperShake .62s ease-in-out both}
+@keyframes hopperShake{0%,100%{transform:translateX(0) rotate(0)}18%{transform:translateX(-8px) rotate(-2deg)}38%{transform:translateX(9px) rotate(2deg)}58%{transform:translateX(-6px) rotate(-1deg)}78%{transform:translateX(5px) rotate(1deg)}}
+@keyframes capsuleDrop{0%{transform:translateY(-115px) rotate(-80deg) scale(.72);opacity:0}35%{opacity:1}72%{transform:translateY(12px) rotate(210deg) scale(1.04)}100%{transform:translateY(44px) rotate(260deg) scale(1)}}
+@keyframes capsuleOpen{0%{transform:translateY(44px) rotate(260deg) scale(1)}55%{transform:translateY(44px) rotate(280deg) scale(1.18)}100%{transform:translateY(44px) rotate(300deg) scale(.72);opacity:0}}
+@keyframes cardReveal{from{opacity:0;transform:translateY(12px) scale(.94)}to{opacity:1;transform:none}}
+
+.draw-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+.count-field{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--green);font-weight:700}
+.count-field input{width:64px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);text-align:center}
+.pull{padding:12px 26px;border:1px solid #d4bd83;border-radius:14px;background:linear-gradient(135deg,#e6cf93,#c5a45f);color:#33240c;font-weight:900;letter-spacing:.1em;box-shadow:0 8px 18px rgba(150,120,50,.22);transition:.15s ease}
+.pull:hover{filter:brightness(1.05);transform:translateY(-1px)}
+.pull:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.active-deck{text-align:center;font-size:13px;color:var(--muted)}
+.active-deck .cur strong{color:var(--green)}
+.active-deck .mini{margin-top:8px}
+.mini{border:1px solid var(--line);background:#fff;color:var(--green);border-radius:11px;padding:8px 12px;font-weight:700;font-size:13px}
+.mini:hover{border-color:var(--green)}
+.mini.secondary{background:#fff}
+.mini.danger{background:#fff1ef;color:var(--danger);border-color:#e2b4b0}
+
+/* single shelf of capsules */
+.shelf-wrap{display:flex;flex-direction:column;gap:8px;min-width:0}
+.shelf-title{font-size:12px;font-weight:900;color:var(--green);letter-spacing:.06em}
+.shelf{display:flex;gap:9px;overflow-x:auto;min-width:0;padding:12px;border-radius:18px;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(233,244,235,.7));box-shadow:inset 0 -10px 20px rgba(49,92,69,.05);
+  scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.shelf::-webkit-scrollbar{height:6px}.shelf::-webkit-scrollbar-thumb{background:rgba(49,92,69,.3);border-radius:9px}
+.cap{position:relative;flex:0 0 auto;width:104px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 8px 10px;border-radius:16px;border:1px solid var(--line);background:#fff;transition:.15s ease;text-align:center}
+.cap:hover{transform:translateY(-2px);border-color:var(--green2)}
+.cap:active{transform:translateY(0)}
+.cap.active{border-color:var(--green);box-shadow:0 0 0 2px rgba(49,92,69,.16);background:#f2faf3}
+.cap-egg{width:38px;height:38px;border-radius:50% 50% 48% 48%;border:2px solid rgba(255,255,255,.8);box-shadow:0 4px 8px rgba(70,80,70,.14),inset 0 -6px 10px rgba(0,0,0,.06);background:linear-gradient(180deg,var(--cc,#f3b7c8) 0 52%,#fffdf5 53%)}
+.cap:nth-child(6n+1){--cc:#f3b7c8}.cap:nth-child(6n+2){--cc:#b8d8ee}.cap:nth-child(6n+3){--cc:#f2df7b}.cap:nth-child(6n+4){--cc:#c8dda8}.cap:nth-child(6n+5){--cc:#c8b8e8}.cap:nth-child(6n+6){--cc:#f0b8a6}
+.cap-name{font-size:13px;font-weight:800;color:var(--ink);line-height:1.2}
+.cap-count{font-size:11px;color:var(--muted)}
+.cap-new{border-style:dashed;background:#fffdf5}
+.cap-new .cap-egg{background:radial-gradient(circle at 50% 35%,#fff,#f4e6c6);border-style:dashed;display:grid;place-items:center;font-size:18px;color:var(--green)}
+.cap-new .cap-count{color:var(--green)}
+
+/* overlays / modals */
+.overlay{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:18px;background:rgba(40,54,44,.5);backdrop-filter:blur(3px)}
+.overlay[hidden]{display:none}
+.modal-close{position:absolute;top:12px;right:14px;border:0;background:transparent;color:#8a8a7c;font-size:22px;line-height:1;cursor:pointer;z-index:2}
+.modal-close:hover{color:var(--danger)}
+.result-modal,.editor-modal{position:relative;width:min(440px,94vw);background:linear-gradient(180deg,#fffdf7,#f3f8ed);border:1px solid #dce8d5;border-radius:22px;padding:22px;box-shadow:0 30px 70px rgba(30,50,35,.4)}
+.editor-modal{width:min(520px,94vw);max-height:88vh;overflow:auto}
+
+/* result popup */
+.result-region{text-align:center}
+.res-kicker{color:#9a7a3f;font-size:12px;letter-spacing:.2em}
+.res-source{color:var(--green);font-size:12px;margin-top:4px}
+.res-cards{display:flex;flex-direction:column;gap:10px;margin:14px 0;max-height:52vh;overflow-y:auto}
+.result-card{border-radius:16px;padding:16px 18px;background:linear-gradient(145deg,#fffef9,#eef6ea);border:1px solid #dce8d5;animation:cardReveal .42s ease both;text-align:left}
+.result-card h3{font-size:22px;margin:0}
+.result-card p{color:var(--muted);line-height:1.7;margin:6px 0 0;font-size:13.5px}
+.res-actions{display:flex;gap:10px;justify-content:center}
+.action{border:1px solid #d4bd83;border-radius:12px;padding:10px 18px;background:linear-gradient(135deg,#e6cf93,#c5a45f);color:#33240c;font-weight:800;cursor:pointer}
+.action.secondary{background:#fff;color:var(--green);border-color:var(--line)}
+.action:hover{filter:brightness(1.05)}
+
+/* editor modal */
+.editor-title{font-size:20px;margin:0 0 4px;color:#2b4d3a}
+.editor-sub{font-size:12px;color:var(--muted);margin:0 0 12px}
+.name-row{display:flex;gap:8px;align-items:center}
+.name-row input{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px 11px;background:#fff;color:var(--ink)}
+.add-card{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;margin-top:12px}
+.add-card input{border:1px solid var(--line);border-radius:12px;padding:10px 11px;background:#fff;color:var(--ink)}
+.card-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.card-chip{width:calc(50% - 4px);border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,#fffef9,#f1f7ec);padding:10px 10px 8px;display:flex;flex-direction:column}
+.card-chip .t{font-size:14px;font-weight:800;line-height:1.25;color:var(--ink);overflow-wrap:anywhere}
+.card-chip .n{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.45;overflow-wrap:anywhere}
+.card-chip .row{display:flex;gap:6px;justify-content:flex-end;margin-top:auto;padding-top:8px}
+.ic{border:1px solid var(--line);background:#fff;border-radius:9px;padding:4px 9px;font-size:12px;cursor:pointer;color:var(--green)}
+.ic:hover{border-color:var(--green)}
+.ic.del{color:var(--danger);border-color:#e2b4b0;background:#fff5f4}
+.card-chip.editing{width:100%}
+.card-chip .edit-fields{display:grid;gap:7px}
+.card-chip .edit-fields input{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink)}
+.card-empty{color:var(--muted);padding:16px 4px;text-align:center;width:100%}
+.deck-actions{display:flex;justify-content:space-between;gap:8px;margin-top:16px;flex-wrap:wrap}
+.confirm{margin-top:12px;padding:12px;border-radius:12px;background:#fff1ef;border:1px solid #e3b7b2}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.new-deck{display:flex;gap:8px}
+.new-deck input{flex:1;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff;color:var(--ink)}
+.storage-recovery{margin-top:12px;padding:14px;border-radius:14px;background:#fff1ef;border:1px solid #e3b7b2}
+.storage-recovery button{margin-top:8px}
+
+@media(max-width:760px){
+  html,body{min-height:100%}
+  body{padding:10px 10px 0;min-height:100dvh}
+  .nav{font-size:12px}
+  .hero{padding:2px 0 0}
+  .hero h1{font-size:clamp(26px,7vw,34px)}
+  .hero .sub{display:none}
+  .nav a,.nav .xy-journal-btn{padding:8px 10px;font-size:12px}
+  .panel{margin-top:8px;padding:12px;border-radius:20px;display:flex;flex-direction:column;gap:6px}
+  .scene{grid-template-columns:minmax(0,1fr);gap:8px}
+  .machine{max-width:240px;padding:10px}
+  .hopper{width:min(190px,47vw)}
+  .draw-controls{gap:8px}
+  .add-card{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.machine.running .hopper,.machine.running .capsule,.result-capsule.dropping,.result-capsule.opening,.result-card{animation-duration:.01ms!important;animation-iteration-count:1!important;transform:none!important}*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+<nav class="nav topbar" aria-label="游戏导航"><a href="../../" aria-label="返回游戏屋">← 返回游戏屋</a></nav>
+<header class="hero"><h1>扭蛋机 🥚</h1><p class="sub">架子上每一颗都能玩、能改、能删；最后一格拧开就是新的一套。</p></header>
+<section class="panel" id="gachaApp">
+  <div id="storageStatus"></div>
+  <div class="scene">
+    <div class="machine-wrap">
+      <div id="machineStage" class="machine">
+        <div class="hopper" aria-hidden="true"><span class="capsule c1"></span><span class="capsule c2"></span><span class="capsule c3"></span><span class="capsule c4"></span><span class="capsule c5"></span><span class="capsule c6"></span><span class="capsule c7"></span><span class="capsule c8"></span><span class="capsule c9"></span></div>
+        <div class="machine-base"><div class="brand">星叶扭蛋 · 🌿</div><button id="drawButton" class="knob" type="button" aria-label="扭一颗扭蛋">↻</button><div class="chute" aria-hidden="true"></div><div class="tray" aria-hidden="true"></div></div>
+        <div id="resultCapsule" class="result-capsule" aria-hidden="true"></div>
+      </div>
+      <div class="draw-controls">
+        <label class="count-field">连抽 <input id="drawCount" type="number" min="1" max="10" step="1" value="1"></label>
+        <button id="pullBtn" class="pull" type="button">扭一下 ✦</button>
+      </div>
+      <div id="activeDeckInfo" class="active-deck"></div>
+    </div>
+    <aside class="shelf-wrap">
+      <div class="shelf-title">扭蛋架</div>
+      <div id="shelf" class="shelf"></div>
+    </aside>
+  </div>
+</section>
+</main>
+
+<div id="resultOverlay" class="overlay" hidden><div class="result-modal"><button class="modal-close" type="button" data-close aria-label="收起">×</button><div id="resultRegion" class="result-region" aria-live="polite"></div></div></div>
+<div id="editorOverlay" class="overlay" hidden><div class="editor-modal"><button class="modal-close" type="button" data-close aria-label="关闭">×</button><div id="editorBody"></div></div></div>
+
+<script>
+const OPEN_DECKS = [
+  {id:'eat',name:'今天吃什么',description:'决定不了吃什么的时候就摇一颗。',cards:[
+    {id:'eat-hotpot',title:'火锅',note:'锅底先下，剩下的边吃边决定。'},
+    {id:'eat-bbq',title:'烧烤',note:'今天适合把选择题交给烤盘。'},
+    {id:'eat-fried-rice',title:'炒饭',note:'热乎、直接、不会想太久。'},
+    {id:'eat-noodles',title:'汤面',note:'想吃点顺口又安稳的，就它。'},
+    {id:'eat-fried-noodles',title:'炒面',note:'锅气派今天胜出。'},
+    {id:'eat-rice-set',title:'米饭套餐',note:'认真吃一顿有菜有饭的。'},
+    {id:'eat-salad',title:'沙拉 / 轻食',note:'今天让胃口轻松一点。'},
+    {id:'eat-dumplings',title:'馄饨 / 饺子',note:'一口一个，不和菜单斗智斗勇。'},
+    {id:'eat-new-place',title:'随便点一家没吃过的',note:'把今天留一点给陌生菜单。'},
+    {id:'eat-simple-home',title:'自己做一顿简单的',note:'不用复杂，热的、香的、能吃饱就赢。'}
+  ]},
+  {id:'activity',name:'今天干什么',description:'空闲时抓一个活动。',cards:[
+    {id:'activity-walk',title:'出门散步',note:'不规定路线，走到想回家为止。'},
+    {id:'activity-movie',title:'看一部电影',note:'挑第一部让你有点好奇的。'},
+    {id:'activity-game',title:'打一会儿游戏',note:'今天允许纯娱乐，不附加产出指标。'},
+    {id:'activity-write',title:'写一点东西',note:'一小段也算，别等完整灵感。'},
+    {id:'activity-tidy',title:'收拾一个小角落',note:'只收一个，不许顺手扩建成大扫除。'},
+    {id:'activity-shower',title:'洗个澡换身舒服衣服',note:'刷新一下人类缓存。'},
+    {id:'activity-nothing',title:'什么都不做一会儿',note:'这张卡不是偷懒，是正式项目。'},
+    {id:'activity-photos',title:'随手拍几张今天的照片',note:'不用好看，只留今天。'}
+  ]},
+  {id:'date',name:'随机约会',description:'两个人都懒得做计划的时候用。',cards:[
+    {id:'date-movie',title:'宅家看片约会',note:'零通勤，靠近一点坐。'},
+    {id:'date-night-walk',title:'夜散步',note:'慢慢走，看到什么聊什么。'},
+    {id:'date-snacks',title:'小吃巡游',note:'每人挑一样，凑成奇怪套餐。'},
+    {id:'date-dessert',title:'一人替另一人选一份甜品',note:'不许提前审菜单。'},
+    {id:'date-random-shop',title:'随机找一家店坐坐',note:'第一家顺眼的就进去。'},
+    {id:'date-photos',title:'拍一组很随意的合照',note:'不摆大片，专拍笑场。'},
+    {id:'date-cook',title:'一起做一顿饭',note:'一个主厨，一个负责捣乱。'},
+    {id:'date-new-store',title:'去逛一家平时不会进的店',note:'今天给陌生货架十分钟。'}
+  ]},
+  {id:'break',name:'摸鱼许可证',description:'明确批准自己休息一会儿。',cards:[
+    {id:'break-lie',title:'躺二十分钟',note:'不要求睡着，只要求别干活。'},
+    {id:'break-video',title:'刷一会儿喜欢的视频',note:'定个小范围，安心刷。'},
+    {id:'break-snack',title:'吃点喜欢的东西',note:'嘴巴今天也有投票权。'},
+    {id:'break-shower',title:'洗个热水澡',note:'把脑子里那层灰冲掉一点。'},
+    {id:'break-sun',title:'去晒晒太阳',note:'哪怕只晒一小会儿。'},
+    {id:'break-music',title:'戴耳机听几首歌',note:'只听，不顺便处理任何事。'},
+    {id:'break-nothing',title:'什么也别完成',note:'今天这一小段时间没有 KPI。'},
+    {id:'break-delete',title:'把最烦的一件小任务删掉或延后',note:'能不做的，不自动升级成必须做。'}
+  ]},
+  {id:'reward',name:'今日小奖励',description:'做完事情以后摇一份轻量奖励。',cards:[
+    {id:'reward-drink',title:'一杯喜欢的饮料',note:'选真的想喝的，不选“最合理”的。'},
+    {id:'reward-dessert',title:'一份小甜品',note:'奖励就别假装正餐。'},
+    {id:'reward-free-time',title:'半小时自由时间',note:'这半小时谁也不许征用。'},
+    {id:'reward-budget-buy',title:'买一个预算内的小东西',note:'小就好，重点是开心。'},
+    {id:'reward-meal',title:'点一顿真正想吃的',note:'今天菜单听你的馋虫。'},
+    {id:'reward-episode',title:'看一集想看的东西',note:'不顺手开工作窗口。'},
+    {id:'reward-early-off',title:'今天提早收工',note:'做完够用的部分就关门。'},
+    {id:'reward-cute',title:'给自己挑一个可爱小玩意',note:'可爱本身就是功能。'}
+  ]},
+
+];
+
+function randInt(max){
+  if(!Number.isInteger(max)||max<=0) throw new RangeError('max 必须是正整数');
+  const arr=new Uint32Array(1);
+  const limit=Math.floor(0x100000000/max)*max;
+  let value;
+  do{crypto.getRandomValues(arr);value=arr[0]}while(value>=limit);
+  return value%max;
+}
+function pickCard(deck){
+  if(!deck||!Array.isArray(deck.cards)||deck.cards.length<1) throw new RangeError('卡组至少 1 张卡才能抽取');
+  return deck.cards[randInt(deck.cards.length)];
+}
+
+const STORAGE_KEY='xingye-playroom-preview:gacha:custom-decks:v1';
+function cleanRequired(value,label){
+  const text=String(value??'').trim();
+  if(!text) throw new RangeError(`${label}不能为空`);
+  return text;
+}
+function cleanOptional(value){return String(value??'').trim()}
+function makeId(prefix){
+  const bytes=new Uint32Array(2);
+  crypto.getRandomValues(bytes);
+  return `${prefix}-${Date.now().toString(36)}-${bytes[0].toString(36)}${bytes[1].toString(36)}`;
+}
+function createCustomDeck(name){return{id:makeId('deck'),name:cleanRequired(name,'卡组名'),cards:[]}}
+function cloneOpenDeck(deck){
+  if(!deck||!Array.isArray(deck.cards)) throw new TypeError('开放池格式错误');
+  return{id:makeId('deck'),name:cleanRequired(deck.name,'卡组名'),cards:deck.cards.map(card=>({id:makeId('card'),title:cleanRequired(card.title,'卡片标题'),note:cleanOptional(card.note)}))};
+}
+function renameDeck(deck,name){return{...deck,name:cleanRequired(name,'卡组名'),cards:deck.cards.map(card=>({...card}))}}
+function addCard(deck,title,note=''){return{...deck,cards:[...deck.cards,{id:makeId('card'),title:cleanRequired(title,'卡片标题'),note:cleanOptional(note)}]}}
+function editCard(deck,cardId,title,note=''){
+  let found=false;
+  const cards=deck.cards.map(card=>{if(card.id!==cardId)return{...card};found=true;return{...card,title:cleanRequired(title,'卡片标题'),note:cleanOptional(note)}});
+  if(!found) throw new RangeError('找不到要编辑的卡片');
+  return{...deck,cards};
+}
+function removeCard(deck,cardId){
+  const cards=deck.cards.filter(card=>card.id!==cardId).map(card=>({...card}));
+  if(cards.length===deck.cards.length) throw new RangeError('找不到要删除的卡片');
+  return{...deck,cards};
+}
+function removeDeck(decks,deckId){return decks.filter(deck=>deck.id!==deckId).map(deck=>({...deck,cards:deck.cards.map(card=>({...card}))}))}
+function validateStoredDeck(deck){
+  if(!deck||typeof deck!=='object'||!Array.isArray(deck.cards)) throw new Error('本地卡组读取失败：卡组格式错误');
+  const id=cleanRequired(deck.id,'卡组 id');
+  const name=cleanRequired(deck.name,'卡组名');
+  const cards=deck.cards.map(card=>{
+    if(!card||typeof card!=='object') throw new Error('本地卡组读取失败：卡片格式错误');
+    return{id:cleanRequired(card.id,'卡片 id'),title:cleanRequired(card.title,'卡片标题'),note:cleanOptional(card.note)};
+  });
+  return{id,name,cards};
+}
+function serializeCustomDecks(decks){return JSON.stringify({version:1,decks:decks.map(validateStoredDeck)})}
+function parseCustomDecks(text){
+  let parsed;
+  try{parsed=JSON.parse(text)}catch(error){throw new Error('本地卡组读取失败：JSON 无法解析')}
+  if(!parsed||parsed.version!==1) throw new Error('本地卡组读取失败：版本不受支持');
+  if(!Array.isArray(parsed.decks)) throw new Error('本地卡组读取失败：decks 必须是数组');
+  return{version:1,decks:parsed.decks.map(validateStoredDeck)};
+}
+function saveCustomDecks(decks){localStorage.setItem(STORAGE_KEY,serializeCustomDecks(decks))}
+function loadCustomDecks(){
+  const raw=localStorage.getItem(STORAGE_KEY);
+  if(!raw)return{ok:true,decks:[]};
+  try{return{ok:true,decks:parseCustomDecks(raw).decks}}catch(error){return{ok:false,decks:[],raw,message:'本地卡组读取失败'}}
+}
+function cloneDeckArray(decks){return decks.map(deck=>({...deck,cards:deck.cards.map(card=>({...card}))}))}
+function makeInitialState(customDecks=[]){return{source:'open',selectedOpenDeckId:OPEN_DECKS[0].id,selectedCustomDeckId:customDecks[0]?.id??null,customDecks:cloneDeckArray(customDecks),editing:false,confirmDeleteDeckId:null,storageError:null,storageRaw:null}}
+function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[ch]))}
+function escapeAttr(value){return escapeHtml(value).replace(/`/g,'&#096;')}
+function prepareDraw(deck){return pickCard(deck)}
+function seedDeck(deck){return{id:deck.id,name:deck.name,cards:deck.cards.map(card=>({...card}))}}
+
+function applyGachaOptimistic(config,item){
+  const next=structuredClone(config),payload=item.payload||{};
+  if(item.operation==='select_builtin_pool')return{...next,source:'builtin',selectedBuiltinPoolId:payload.poolId,selectedRoomPoolId:null};
+  if(item.operation==='set_room_pool'){
+    const pool=structuredClone(payload.pool),roomPools=[...(next.roomPools||[]).filter(entry=>entry.id!==pool.id),pool];
+    return{...next,source:'room',roomPools,selectedRoomPoolId:pool.id};
+  }
+  if(item.operation==='select_room_pool')return{...next,source:'room',selectedRoomPoolId:payload.poolId};
+  if(item.operation==='delete_room_pool'){
+    const roomPools=(next.roomPools||[]).filter(entry=>entry.id!==payload.poolId);
+    return next.selectedRoomPoolId===payload.poolId?{...next,source:'builtin',roomPools,selectedRoomPoolId:null}:{...next,roomPools};
+  }
+  return next;
+}
+function createGachaSharedClient(api,handlers){return api.create({gameId:'gacha',...handlers,applyOptimistic:applyGachaOptimistic})}
+function sameGachaDeck(left,right){
+  if(!left||!right||left.id!==right.id||left.name!==right.name||left.cards.length!==right.cards.length)return false;
+  return left.cards.every((card,index)=>{
+    const other=right.cards[index];
+    return other&&card.id===other.id&&card.title===other.title&&String(card.note||'')===String(other.note||'');
+  });
+}
+function roomPoolFromDeck(deck){return{id:deck.id,name:deck.name,description:'',cards:deck.cards.map(card=>({...card,note:String(card.note||'')}))}}
+function gachaDecksFromConfig(config={}){
+  const roomPools=Array.isArray(config.roomPools)?config.roomPools:[];
+  const decks=[...OPEN_DECKS.map(seedDeck),...roomPools.map(pool=>seedDeck(pool))];
+  const selectedId=config.source==='room'&&roomPools.some(pool=>pool.id===config.selectedRoomPoolId)
+    ? config.selectedRoomPoolId
+    : (OPEN_DECKS.some(deck=>deck.id===config.selectedBuiltinPoolId)?config.selectedBuiltinPoolId:OPEN_DECKS[0].id);
+  return{decks,selectedId};
+}
+function gachaSelectionAction(deckId){
+  return OPEN_DECKS.some(deck=>deck.id===deckId)
+    ? {operation:'select_builtin_pool',payload:{poolId:deckId}}
+    : {operation:'select_room_pool',payload:{poolId:deckId}};
+}
+function gachaPoolAction(deck){return{operation:'set_room_pool',payload:{pool:roomPoolFromDeck(deck)}}}
+function gachaDefinedFields(fields){return Object.fromEntries(Object.entries(fields).filter(([,value])=>value!==undefined))}
+function gachaCreatePoolAction(name,description){return{operation:'create_room_pool',payload:gachaDefinedFields({name,description})}}
+function gachaUpdatePoolAction(poolId,patch={}){return{operation:'update_room_pool',payload:{poolId,...gachaDefinedFields({name:patch.name,description:patch.description})}}}
+function gachaAddCardAction(poolId,title,note){return{operation:'add_pool_card',payload:{poolId,...gachaDefinedFields({title,note})}}}
+function gachaUpdateCardAction(poolId,cardId,patch={}){return{operation:'update_pool_card',payload:{poolId,cardId,...gachaDefinedFields({title:patch.title,note:patch.note})}}}
+function gachaDeleteCardAction(poolId,cardId){return{operation:'delete_pool_card',payload:{poolId,cardId}}}
+function prepareGachaMigration({localDecks=[],selectedId=null,config={},isDefault=false,helpers}){
+  const serverPools=Array.isArray(config.roomPools)?config.roomPools:[];
+  const selectedKinds=new Map();
+  const localPools=[];
+  for(const deck of localDecks){
+    const builtin=OPEN_DECKS.find(item=>item.id===deck.id);
+    if(builtin&&sameGachaDeck(deck,builtin)){
+      selectedKinds.set(deck.id,{kind:'builtin',id:deck.id});
+      continue;
+    }
+    let pool=roomPoolFromDeck(deck);
+    if(builtin){
+      pool={...pool,id:helpers.stableImportId(deck.id,pool),name:`${pool.name}（手机导入）`};
+    }
+    selectedKinds.set(deck.id,{kind:'room',id:pool.id,source:pool});
+    localPools.push(pool);
+  }
+  const merged=helpers.mergeNamedItems(serverPools,localPools);
+  const serverJson=new Set(serverPools.map(pool=>JSON.stringify(pool)));
+  const actions=merged.filter(pool=>!serverJson.has(JSON.stringify(pool))).map(pool=>({operation:'set_room_pool',payload:{pool}}));
+  const restoreServer=()=>{
+    if(config.source==='room'&&serverPools.some(pool=>pool.id===config.selectedRoomPoolId))return{operation:'select_room_pool',payload:{poolId:config.selectedRoomPoolId}};
+    return{operation:'select_builtin_pool',payload:{poolId:config.selectedBuiltinPoolId||OPEN_DECKS[0].id}};
+  };
+  if(!isDefault)actions.push(restoreServer());
+  else{
+    const selected=selectedKinds.get(selectedId);
+    if(selected){
+      if(selected.kind==='builtin')actions.push({operation:'select_builtin_pool',payload:{poolId:selected.id}});
+      else{
+        const exact=merged.find(pool=>JSON.stringify(pool)===JSON.stringify(selected.source));
+        const imported=exact||merged.find(pool=>pool.id===helpers.stableImportId(selected.source.id,selected.source));
+        actions.push({operation:'select_room_pool',payload:{poolId:(imported||selected).id}});
+      }
+    }
+  }
+  return{actions};
+}
+
+if(typeof document!=='undefined'){
+  const SEED_FLAG='xingye-playroom-preview:gacha:seeded:v2';
+  const loaded=loadCustomDecks();
+  let legacyWriteEnabled=loaded.ok;
+  const state={decks:[],selectedId:null,editId:null,confirmDelete:false,cardEditId:null,storageError:null,storageRaw:null,pendingCards:null,pendingSourceName:''};
+  if(!loaded.ok){state.storageError=loaded.message;state.storageRaw=loaded.raw;state.decks=[];}
+  else{
+    state.decks=loaded.decks;
+    let seeded=false;try{seeded=!!localStorage.getItem(SEED_FLAG)}catch(e){}
+    if(!seeded){
+      const have=new Set(state.decks.map(d=>d.id));
+      const seed=OPEN_DECKS.filter(d=>!have.has(d.id)).map(seedDeck);
+      state.decks=[...seed,...state.decks];
+      try{localStorage.setItem(SEED_FLAG,'1');if(legacyWriteEnabled)saveCustomDecks(state.decks);}catch(e){}
+    }
+  }
+  state.selectedId=state.decks[0]?.id??null;
+  const legacyDecks=cloneDeckArray(state.decks);
+  const legacySelectedId=state.selectedId;
+  let sharedConfig=null;
+  let syncStatus='';
+  let syncError='';
+
+  const storageStatus=document.getElementById('storageStatus');
+  const shelf=document.getElementById('shelf');
+  const activeDeckInfo=document.getElementById('activeDeckInfo');
+  const drawCountEl=document.getElementById('drawCount');
+  const pullBtn=document.getElementById('pullBtn');
+  const resultOverlay=document.getElementById('resultOverlay');
+  const editorOverlay=document.getElementById('editorOverlay');
+  const editorBody=document.getElementById('editorBody');
+
+  function currentDeck(){return state.decks.find(d=>d.id===state.selectedId)||null}
+  function editingDeck(){return state.decks.find(d=>d.id===state.editId)||null}
+  function persist(){if(legacyWriteEnabled&&!state.storageError){try{saveCustomDecks(state.decks)}catch(e){}}}
+  function setSyncStatus(status){syncStatus=status;if(status==='saved')syncError='';renderStorage()}
+  function queueShared(action){
+    if(!sharedConfig)return;
+    sharedConfig.act(action.operation,action.payload).catch(error=>{if(error.queued)setSyncStatus('queued');else{syncError=error.message;setSyncStatus('invalid-local')}});
+  }
+  function applySharedConfig(config){
+    const next=gachaDecksFromConfig(config);
+    state.decks=next.decks;state.selectedId=next.selectedId;
+    if(state.editId&&!state.decks.some(deck=>deck.id===state.editId)){state.editId=null;editorOverlay.hidden=true}
+    render();
+  }
+  function drawCount(){const n=Number(drawCountEl.value);return Number.isInteger(n)&&n>=1&&n<=10?n:1}
+
+  function renderStorage(){
+    const sync=syncStatus==='queued'||syncStatus==='offline'||syncStatus==='conflict'
+      ? '<div class="storage-recovery">设置已留在本机，联网后会继续同步。</div>':'';
+    const rejected=syncError?`<div class="storage-recovery"><strong>共享设置未被接受</strong><div>${escapeHtml(syncError)}</div></div>`:'';
+    if(!state.storageError){storageStatus.innerHTML=rejected+sync;return}
+    storageStatus.innerHTML=`<div class="storage-recovery"><strong>本地卡组读取失败</strong><div>旧数据没有被覆盖。可以先从空白开始，等真正保存新内容时才会写入。</div><button id="startBlank" class="mini danger" type="button">从空白开始</button></div>${sync}`;
+    document.getElementById('startBlank').addEventListener('click',()=>{state.decks=OPEN_DECKS.map(seedDeck);state.selectedId=state.decks[0].id;state.storageError=null;state.storageRaw=null;legacyWriteEnabled=true;try{localStorage.setItem(SEED_FLAG,'1')}catch(e){}persist();render()});
+  }
+
+  function capsule(deck){
+    return `<button class="cap ${deck.id===state.selectedId?'active':''}" type="button" data-pick="${escapeAttr(deck.id)}" aria-label="选择并编辑卡组：${escapeAttr(deck.name)}"><span class="cap-egg" aria-hidden="true"></span><span class="cap-name">${escapeHtml(deck.name)}</span><span class="cap-count">${deck.cards.length} 张</span></button>`;
+  }
+  function renderShelf(){
+    shelf.innerHTML=state.decks.map(capsule).join('')+`<button class="cap cap-new" type="button" id="newCapsule"><span class="cap-egg" aria-hidden="true">✚</span><span class="cap-name">新建卡组</span><span class="cap-count">拧开写一套 🌿</span></button>`;
+    shelf.querySelectorAll('[data-pick]').forEach(btn=>btn.addEventListener('click',()=>{
+      const deckId=btn.dataset.pick;
+      state.selectedId=deckId;
+      queueShared(gachaSelectionAction(deckId));
+      renderActive();
+      openEditor(deckId);
+    }));
+    document.getElementById('newCapsule').addEventListener('click',()=>openEditor(null));
+  }
+  function renderActive(){
+    const deck=currentDeck();
+    if(!deck){activeDeckInfo.innerHTML='<div class="cur">架子空了，拧开最后一格新建一套卡组。</div>';}
+    else{
+      activeDeckInfo.innerHTML=`<div class="cur">现在装的是「<strong>${escapeHtml(deck.name)}</strong>」· ${deck.cards.length} 张</div>`;
+    }
+    renderShelf();updateKnob();
+  }
+  function updateKnob(){
+    const deck=currentDeck();const disabled=!deck||deck.cards.length<1;
+    const knob=document.getElementById('drawButton');
+    if(knob){knob.disabled=disabled;if(disabled)knob.title='这组还没有卡';else knob.removeAttribute('title')}
+    pullBtn.disabled=disabled;
+  }
+
+  async function playDrawAnimation(chosenCard){
+    const machine=document.getElementById('machineStage');
+    const capsuleEl=document.getElementById('resultCapsule');
+    const result=document.getElementById('resultRegion');
+    const button=document.getElementById('drawButton');
+    if(!machine||!capsuleEl||!result||!button)return;
+    const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const wait=ms=>new Promise(resolve=>setTimeout(resolve,reduced?20:ms));
+    button.disabled=true;pullBtn.disabled=true;
+    machine.classList.remove('running');capsuleEl.className='result-capsule';void machine.offsetWidth;
+    machine.classList.add('running');
+    await wait(560);
+    capsuleEl.classList.add('dropping');
+    await wait(620);
+    capsuleEl.classList.add('opening');
+    await wait(360);
+    const cards=state.pendingCards&&state.pendingCards.length?state.pendingCards:[chosenCard];
+    if(!result.isConnected)return;
+    result.innerHTML=`<div class="res-kicker">✦ 扭到了 ✦</div><div class="res-source">来自 · ${escapeHtml(state.pendingSourceName||'当前卡组')}${cards.length>1?` · ${cards.length} 连抽`:''}</div><div class="res-cards">${cards.map(c=>`<article class="result-card"><h3>${escapeHtml(c.title)}</h3>${c.note?`<p>${escapeHtml(c.note)}</p>`:''}</article>`).join('')}</div><div class="res-actions"><button id="drawAgain" class="action" type="button">再扭一次</button><button class="action secondary" type="button" data-close>收起</button></div>`;
+    resultOverlay.hidden=false;
+    const again=document.getElementById('drawAgain');
+    if(again)again.addEventListener('click',()=>{resultOverlay.hidden=true;runDraw()});
+    machine.classList.remove('running');
+    updateKnob();
+  }
+  function runDraw(){
+    const activeDeck=currentDeck();
+    if(!activeDeck||activeDeck.cards.length<1)return;
+    const n=drawCount();
+    const card=prepareDraw(activeDeck);
+    state.pendingCards=[card,...Array.from({length:n-1},()=>prepareDraw(activeDeck))];
+    state.pendingSourceName=activeDeck.name;
+    globalThis.PlayHistory?.record(`来自「${activeDeck.name}」的 ${n} 抽 → ${state.pendingCards.map(c=>c.title).join(' · ')}`);
+    playDrawAnimation(card);
+  }
+
+  // 编辑器：单一卡组的编辑 / 新建（卡片做成小卡片）
+  function openEditor(deckId){state.editId=deckId;state.confirmDelete=false;state.cardEditId=null;editorOverlay.hidden=false;renderEditor()}
+  function updateDeck(updated){
+    if(OPEN_DECKS.some(deck=>deck.id===updated.id)){
+      updated={...updated,id:makeId('deck')};
+      state.decks=[...state.decks,updated];state.editId=updated.id;
+    }else state.decks=state.decks.map(d=>d.id===updated.id?updated:d);
+    state.selectedId=updated.id;persist();queueShared(gachaPoolAction(updated));renderEditor();renderActive();
+  }
+  function renderEditor(){
+    const deck=editingDeck();
+    if(!deck){
+      editorBody.innerHTML=`<h2 class="editor-title">新建卡组</h2><p class="editor-sub">起个名字，拧出一套属于你的扭蛋。</p><form id="newDeckForm" class="new-deck"><input id="newDeckName" maxlength="60" placeholder="例如：今天吃什么" aria-label="新卡组名字"><button type="submit" class="action">新建卡组</button></form>`;
+      document.getElementById('newDeckForm').addEventListener('submit',event=>{event.preventDefault();try{const d=createCustomDeck(document.getElementById('newDeckName').value);state.decks=[...state.decks,d];state.selectedId=d.id;state.editId=d.id;persist();queueShared(gachaPoolAction(d));renderEditor();renderActive()}catch(error){alert(error.message)}});
+      return;
+    }
+    const chips=deck.cards.length?deck.cards.map(card=>{
+      if(card.id===state.cardEditId){
+        return `<div class="card-chip editing" data-card="${escapeAttr(card.id)}"><div class="edit-fields"><input data-field="title" maxlength="100" value="${escapeAttr(card.title)}" placeholder="卡片标题"><input data-field="note" maxlength="220" value="${escapeAttr(card.note)}" placeholder="补充文字（可选）"></div><div class="row"><button class="ic" data-save="${escapeAttr(card.id)}" type="button">保存</button><button class="ic" data-canceledit type="button">取消</button></div></div>`;
+      }
+      return `<div class="card-chip" data-card="${escapeAttr(card.id)}"><div class="t">${escapeHtml(card.title)}</div>${card.note?`<div class="n">${escapeHtml(card.note)}</div>`:''}<div class="row"><button class="ic" data-editcard="${escapeAttr(card.id)}" type="button" aria-label="编辑">✎</button><button class="ic del" data-removecard="${escapeAttr(card.id)}" type="button">删除卡片</button></div></div>`;
+    }).join(''):'<div class="card-empty">这套还空着，用上面一行加第一张卡。</div>';
+    const confirm=state.confirmDelete?`<div class="confirm">真的删除整套「${escapeHtml(deck.name)}」吗？<div class="actions" style="margin-top:8px"><button id="confirmDeleteDeck" class="mini danger" type="button">确认删除卡组</button><button id="cancelDeleteDeck" class="mini secondary" type="button">取消</button></div></div>`:'';
+    editorBody.innerHTML=`<h2 class="editor-title">编辑卡组</h2>
+      <div class="name-row"><input id="deckName" maxlength="60" value="${escapeAttr(deck.name)}" aria-label="卡组名称"><button id="saveName" class="mini secondary" type="button">保存名称</button></div>
+      <form id="addCardForm" class="add-card"><input id="newCardTitle" maxlength="100" placeholder="添加卡片，例如：火锅"><input id="newCardNote" maxlength="220" placeholder="补充文字（可选）"><button class="action" type="submit">添加卡片</button></form>
+      <div class="card-chips">${chips}</div>
+      <div class="deck-actions"><button id="doneEdit" class="mini secondary" type="button">完成</button><button id="requestDeleteDeck" class="mini danger" type="button">删除卡组</button></div>
+      ${confirm}`;
+    document.getElementById('saveName').addEventListener('click',()=>{try{updateDeck(renameDeck(editingDeck(),document.getElementById('deckName').value))}catch(error){alert(error.message)}});
+    document.getElementById('addCardForm').addEventListener('submit',event=>{event.preventDefault();try{updateDeck(addCard(editingDeck(),document.getElementById('newCardTitle').value,document.getElementById('newCardNote').value))}catch(error){alert(error.message)}});
+    editorBody.querySelectorAll('[data-editcard]').forEach(b=>b.addEventListener('click',()=>{state.cardEditId=b.dataset.editcard;renderEditor()}));
+    editorBody.querySelectorAll('[data-removecard]').forEach(b=>b.addEventListener('click',()=>{try{state.cardEditId=null;updateDeck(removeCard(editingDeck(),b.dataset.removecard))}catch(error){alert(error.message)}}));
+    const cancelEdit=editorBody.querySelector('[data-canceledit]');if(cancelEdit)cancelEdit.addEventListener('click',()=>{state.cardEditId=null;renderEditor()});
+    editorBody.querySelectorAll('[data-save]').forEach(b=>b.addEventListener('click',()=>{const chip=b.closest('[data-card]');const title=chip.querySelector('[data-field="title"]').value;const note=chip.querySelector('[data-field="note"]').value;try{state.cardEditId=null;updateDeck(editCard(editingDeck(),b.dataset.save,title,note))}catch(error){alert(error.message)}}));
+    document.getElementById('doneEdit').addEventListener('click',()=>{editorOverlay.hidden=true});
+    document.getElementById('requestDeleteDeck').addEventListener('click',()=>{state.confirmDelete=true;renderEditor()});
+    if(state.confirmDelete){
+      document.getElementById('cancelDeleteDeck').addEventListener('click',()=>{state.confirmDelete=false;renderEditor()});
+      document.getElementById('confirmDeleteDeck').addEventListener('click',()=>{if(OPEN_DECKS.some(item=>item.id===deck.id)){alert('内置卡组会一直留在架子上；改动它时会自动另存成自己的卡组。');state.confirmDelete=false;renderEditor();return}state.decks=removeDeck(state.decks,deck.id);if(state.selectedId===deck.id)state.selectedId=state.decks[0]?.id??null;state.editId=null;state.confirmDelete=false;persist();queueShared({operation:'delete_room_pool',payload:{poolId:deck.id}});editorOverlay.hidden=true;renderActive()});
+    }
+  }
+
+  function bindOverlay(overlay){overlay.addEventListener('click',event=>{if(event.target===overlay||(event.target.closest&&event.target.closest('[data-close]')))overlay.hidden=true})}
+  bindOverlay(resultOverlay);bindOverlay(editorOverlay);
+  document.getElementById('drawButton').addEventListener('click',runDraw);
+  pullBtn.addEventListener('click',runDraw);
+
+  function render(){renderStorage();renderActive()}
+  render();
+  if(globalThis.SharedGameConfig){
+    sharedConfig=createGachaSharedClient(globalThis.SharedGameConfig,{onConfig:applySharedConfig,onStatus:setSyncStatus});
+    sharedConfig.start({migrate:async({config,isDefault,act,helpers})=>{
+      const plan=prepareGachaMigration({localDecks:legacyDecks,selectedId:legacySelectedId,config,isDefault,helpers});
+      for(const action of plan.actions)await act(action.operation,action.payload);
+    }}).then(()=>{legacyWriteEnabled=loaded.ok;if(legacyWriteEnabled)persist();renderStorage()}).catch(()=>setSyncStatus('offline'));
+  }
+}
+</script>
+</body>
+</html>

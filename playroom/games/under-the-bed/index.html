@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<title>床底下有什么 · 星叶小游戏屋</title>
+<meta name="theme-color" content="#1a1410">
+<link rel="stylesheet" href="style.css?v=mobile-controls-1">
+</head>
+<body>
+<main class="wrap">
+  <header class="hud">
+    <a class="back" href="../../index.html" aria-label="回小游戏屋">←</a>
+    <div class="hearts" id="hearts" aria-label="血量"></div>
+    <div class="floor">第 <span id="floor">1</span> 层</div>
+    <div class="dug">挖开 <span id="dug">0</span></div>
+    <div class="shards">💠 <span id="shards">0</span></div>
+    <button class="meta-open" id="meta-open" title="收藏与解锁">藏</button>
+    <button class="newrun" id="newrun" title="新开一局">↻</button>
+  </header>
+
+  <div class="notice" id="notice" hidden>
+    <span id="notice-text"></span>
+    <button id="notice-close" aria-label="知道了">×</button>
+  </div>
+
+  <div class="boardwrap">
+    <div id="board" class="board" role="grid" aria-label="地下棋盘"></div>
+  </div>
+
+  <div class="ctxbar">
+    <p class="tip" id="tip">撞墙就会自动挖。硬土要挖两次。</p>
+    <button class="descend" id="descend" hidden>下一层 ↓</button>
+  </div>
+
+  <div class="gearbar" id="gearbar">
+    <span class="gear" id="gear-weapon"><span class="gear-icon">🥖</span><span class="gear-name">旧木棍</span></span>
+    <span class="gear empty" id="gear-armor"><span class="gear-icon">·</span><span class="gear-name">没有护甲</span></span>
+    <span class="gear empty" id="gear-trinket"><span class="gear-icon">·</span><span class="gear-name">没有饰品</span></span>
+  </div>
+
+  <div class="buildbar" id="buildbar"></div>
+
+  <div class="itembar" id="itembar" role="group" aria-label="开路道具"></div>
+
+  <div class="pad">
+    <div class="dpad">
+      <button class="key up"    data-dir="up"    aria-label="上">▲</button>
+      <button class="key left"  data-dir="left"  aria-label="左">◀</button>
+      <button class="key right" data-dir="right" aria-label="右">▶</button>
+      <button class="key down"  data-dir="down"  aria-label="下">▼</button>
+    </div>
+    <div class="acts">
+      <button class="act" id="attack" aria-label="攻击">⚔️</button>
+      <button class="act" id="use" aria-label="使用">✨</button>
+    </div>
+  </div>
+  <div class="overlay" id="gameover" hidden>
+    <div class="card ending-card" id="ending-card">
+      <div class="big gameover-face" id="ending-face" aria-hidden="true">×_×</div>
+      <h2 id="ending-title">这一趟到这儿了</h2>
+      <p id="gameover-detail">在第 1 层</p>
+      <p class="ending-settlement" id="ending-settlement"></p>
+      <div class="row">
+        <button id="restart">再来一局</button>
+        <button id="ending-meta-open" class="ghost">收藏</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="swap" hidden>
+    <div class="card">
+      <div class="big" id="swap-icon">🎒</div>
+      <h2>要换吗</h2>
+      <div class="compare">
+        <div class="side">
+          <div class="side-label">现在</div>
+          <div class="side-icon" id="swap-old-icon">·</div>
+          <div class="side-name" id="swap-old-name">空着</div>
+          <div class="side-desc" id="swap-old-desc">—</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="side new">
+          <div class="side-label">捡到</div>
+          <div class="side-icon" id="swap-new-icon">·</div>
+          <div class="side-name" id="swap-new-name">—</div>
+          <div class="side-desc" id="swap-new-desc">—</div>
+        </div>
+      </div>
+      <p>换上以后，原来那件就没了。</p>
+      <div class="row">
+        <button id="swap-yes">换</button>
+        <button id="swap-no" class="ghost">不换</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="event-panel" hidden>
+    <div class="card event-card">
+      <div class="big" id="event-icon">✨</div>
+      <h2 id="event-title">发现了什么</h2>
+      <p id="event-text"></p>
+      <div class="event-options" id="event-options"></div>
+      <div class="row"><button id="event-close" class="ghost">先不动</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="meta-panel" hidden>
+    <div class="card meta-card">
+      <div class="meta-head">
+        <div><h2>床底收藏</h2><p>家里碎片 💠 <strong id="meta-shards">0</strong></p></div>
+        <button id="meta-close" class="ghost" aria-label="关闭">×</button>
+      </div>
+      <div class="meta-scroll">
+        <h3>横向解锁</h3>
+        <div id="meta-unlocks" class="meta-list"></div>
+        <h3>外观</h3>
+        <div id="meta-cosmetics" class="meta-list"></div>
+        <h3>图鉴</h3>
+        <div id="meta-codex" class="meta-codex"></div>
+        <h3>游玩历史</h3>
+        <div id="meta-history" class="meta-history"><div class="history-empty">打开收藏时查看本机战绩。</div></div>
+        <div class="meta-row meta-setting">
+          <span>柔和震动反馈</span><button id="haptics-toggle">开</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="confirm" hidden>
+    <div class="card">
+      <div class="big">🌀</div>
+      <h2>要丢下这一局吗</h2>
+      <p>当前这局会直接作废，不结算任何东西。</p>
+      <div class="row">
+        <button id="confirm-yes">丢下，重新开始</button>
+        <button id="confirm-no" class="ghost">继续这局</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="viewport.js?v=mobile-controls-1"></script>
+<script src="data.js"></script>
+<script src="rng.js"></script>
+<script src="mapgen.js"></script>
+<script src="sim.js"></script>
+<script src="save.js"></script>
+<script src="report.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
