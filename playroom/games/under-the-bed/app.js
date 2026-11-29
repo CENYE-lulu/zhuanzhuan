@@ -139,7 +139,7 @@
     });
     const pending=loadHistory();
     if(!pending.some(item=>item.id===report.id)){
-      saveHistory([report,...pending].slice(0,30));
+      saveHistory([report,...pending].slice(0,20));
     }
     return report;
   }
@@ -154,7 +154,7 @@
   async function renderHistory(){
     if(!metaHistoryEl) return;
     try{
-      const reports=loadHistory();
+      const reports=loadHistory().slice(0,20);
       metaHistoryEl.textContent='';
       if(!reports.length){
         const empty=document.createElement('div');

@@ -216,6 +216,7 @@
     *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}
   }
 </style>
+<script defer src="../../shared/play-history.js" data-history="local"></script>
 </head>
 <body>
 <main class="app">
@@ -334,6 +335,7 @@ function renderSlip(slip,q){
     <div class="slip-foot">愿你所问，终有回响</div>`;
   document.getElementById("slipOverlay").hidden = false;
   history.unshift({time:new Date().toLocaleTimeString(),question:q,slip:`第 ${num} 签 · ${slip.luck}`});
+  history.splice(20);
   globalThis.PlayHistory?.record(`问题「${q}」→ ${history[0].slip}`);
 }
 
